@@ -1,0 +1,10 @@
+{
+  "version": "V51",
+  "releaseDate": "2026-12-01",
+  "pages": 20,
+  "storage": "browser-local",
+  "features": [
+    "editable-workflow-and-output",
+    "three-level-home-navigation"
+  ]
+}
