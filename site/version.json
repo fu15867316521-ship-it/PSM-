@@ -1,5 +1,5 @@
 {
-  "version": "V53",
+  "version": "V54",
   "releaseDate": "2026-12-02",
   "pages": 20,
   "storage": "server-and-local-drafts",
@@ -10,5 +10,6 @@
     "admin-only-delete",
     "local-history-import",
     "GB30871-2022-Appendix-A1-A8"
-  ]
+  ],
+  "change": "设备缺陷管理全部七个步骤：12行3列表格，字段名与两个填写区，保持可编辑与云端提交"
 }
