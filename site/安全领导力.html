@@ -100,4 +100,4 @@ document.addEventListener('input',e=>{const cell=e.target.closest('[data-output-
 $('#close').addEventListener('click',blankOutputFlush);$('#dialog').addEventListener('close',blankOutputFlush);window.addEventListener('pagehide',blankOutputFlush);
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.output!==undefined)output(+b.dataset.output);if(b.dataset.step){step(...b.dataset.step.split(',').map(Number))}});$('#close').onclick=()=>$('#dialog').close();$('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});window.addEventListener('hashchange',route);route();
-</script></body></html>
+</script><script src="cloud-library.js"></script></body></html>

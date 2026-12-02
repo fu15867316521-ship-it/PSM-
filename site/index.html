@@ -42,4 +42,4 @@ document.addEventListener('click',event=>{const b=event.target.closest('button')
  if(b.dataset.overview){const [s,i]=b.dataset.overview.split(',').map(Number);location.href=FILES[s]+'#tab/'+i}
 });
 $('#search').addEventListener('input',render);window.addEventListener('hashchange',change);change();
-</script></body></html>
+</script><script src="cloud-library.js"></script></body></html>
