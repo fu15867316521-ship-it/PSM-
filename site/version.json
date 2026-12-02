@@ -1,10 +1,12 @@
 {
-  "version": "V51",
-  "releaseDate": "2026-12-01",
+  "version": "V52",
+  "releaseDate": "2026-12-02",
   "pages": 20,
   "storage": "browser-local",
   "features": [
     "editable-workflow-and-output",
-    "three-level-home-navigation"
+    "three-level-home-navigation",
+    "GB30871-2022-Appendix-A1-A8-editable-applications",
+    "joined-continuation-tables"
   ]
 }
