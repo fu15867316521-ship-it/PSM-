@@ -1,0 +1,15 @@
+{
+  "version": "V61",
+  "releaseDate": "2026-12-13",
+  "pages": 20,
+  "storage": "server-and-local-drafts",
+  "outputLibrary": "https://psm-output-library-fu2026.mighty-rhino-9335.chatgpt.site",
+  "features": [
+    "cloud-submission-library",
+    "public-upload-and-download",
+    "admin-only-delete",
+    "local-history-import",
+    "GB30871-2022-Appendix-A1-A8"
+  ],
+  "change": "培训六类同页、必填与办理按钮标红、个人行动计划按负责人分层、责任制与教育培训隐藏流程"
+}
