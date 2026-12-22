@@ -78,7 +78,14 @@
     if (activeGroup >= 0) {
       breadcrumb.append(makeLink(workspaces[activeGroup].title, workspaceUrl(activeGroup)).link, ' / ');
       const moduleTitle = document.createElement('span');
-      const syncTitle = () => { moduleTitle.textContent = document.querySelector('#title').textContent; };
+      const inLeadershipWork = activeGroup === 0 && new URLSearchParams(location.search).get('view') === 'work';
+      const syncTitle = () => {
+        const title = document.querySelector('#title').textContent;
+        if(inLeadershipWork){
+          const overview = makeLink(title, `${file}${location.hash}`).link;
+          moduleTitle.replaceChildren(overview, ' / 办理');
+        } else moduleTitle.textContent = title;
+      };
       syncTitle();
       addEventListener('hashchange', syncTitle);
       breadcrumb.append(moduleTitle);

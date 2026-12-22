@@ -2,12 +2,17 @@
  const moduleIndex=()=>indicator;
  const names=['目标与责任状','主要负责人承诺','安全生产会议','组织机构','安全生产费用','个人安全行动计划','领导带班与值班','安全文化'];
  const native=['#annual-board','#commitment-workspace','#meeting-home','#leadership-process-home','#leadership-process-home','#personal-action-home','#duty-workspace','#culture-workspace'];
- const tabNames={0:['目标与分解','目标责任状','年度工作计划'],3:['机构任命','人员配置资料','组织架构资料'],4:['年度费用计划','费用申请与审批','支出及归档']};
+ const tabNames={0:['目标与分解','目标责任状','年度工作计划'],2:['安委会','安全例会'],3:['机构任命','人员配置资料','组织架构资料'],4:['年度费用计划','费用申请与审批','支出及归档']};
+ const params=new URLSearchParams(location.search);
+ const workMode=params.get('view')==='work';
+ const recordNames=['目标及责任状记录','承诺记录','会议记录','机构资料记录','费用记录','个人行动计划','带班及值班记录','安全文化记录'];
  const flow=document.querySelector('#flows');
  const root=document.createElement('section');
  root.id='leadership-register';
  document.querySelector('main').append(root);
  document.body.classList.add('leadership-integrated');
+ if(workMode)root.hidden=true;
+ else document.body.classList.add('leadership-module-summary');
  const order=[0,1,3,2,4,5,6,7];
  const states={
   3:['待上传','已登记'],4:['费用计划','待提交申请','待审批','待提取或归档','待归档','已归档'],
@@ -31,7 +36,7 @@
   [{title:'演示：年度安全文化建设方案',kind:'方案记录',status:'待感知度调研'}]
  ];
  const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let view=0,year=new Date().getFullYear(),demoMode=new URLSearchParams(location.search).get('demo')==='1',filter='',generation=0;
+ let view=0,year=new Date().getFullYear(),demoMode=params.get('demo')==='1',filter='',generation=0;
  let annual=[],annualError=false,readError=false;
  const stored=key=>{
   try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v.filter(r=>r&&typeof r==='object'):[];}
@@ -165,6 +170,7 @@
   navigation(i);
   const currentNative=document.querySelector(native[i]);
   if(currentNative&&!currentNative.hidden)flow.hidden=true;
+  if(workMode)return;
   readError=false;
   const all=rows(i);
   const pane=i===0||i===2?selected:view;
@@ -174,11 +180,13 @@
   const showDate=i===1||i===2;
   const tabs=tabNames[i];
   const actions=!demoMode;
-  root.innerHTML='<section class="lead-metrics">'+[['当前记录',scoped.length],['待处理',pending],['已确认或归档',archived]].map(([label,n])=>'<div><span>'+label+'</span><strong>'+n+'</strong></div>').join('')+'</section>'+
-   '<section class="lead-panel"><div class="lead-head"><div><h2>'+e(names[i])+'台账</h2><p>'+(demoMode?'当前显示演示数据。原业务入口仍读取本机记录。':'读取本机已有记录，办理请使用上方原业务入口。')+'</p></div>'+
+  const workLink='?view=work#indicator/'+i+'/object/'+((i===0||i===2)?pane:0);
+  root.innerHTML='<section class="lead-metrics" aria-label="当前范围统计">'+[[recordNames[i],scoped.length],['待处理',pending],['已确认或归档',archived]].map(([label,n])=>'<div><span>'+e(label)+'</span><strong>'+n+'</strong></div>').join('')+'</section>'+
+   '<div class="lead-entry"><a class="lead-work-link" href="'+workLink+'">进入办理</a></div>'+
+   '<section class="lead-panel"><div class="lead-head"><div><h2>'+e(names[i])+'台账</h2><p>'+(demoMode?'当前显示演示数据。':'当前显示此浏览器保存的业务记录。')+'</p></div>'+
    '<div class="lead-controls">'+([0,2].includes(i)?'<label>台账年度 <input data-year type="number" min="2000" max="2100" value="'+year+'"></label>':'')+
    '<button type="button" data-mode aria-pressed="'+demoMode+'">'+(demoMode?'切换到本机台账':'查看演示台账')+'</button><button type="button" data-export>导出清单</button></div></div>'+
-   (tabs?'<nav class="lead-tabs" aria-label="台账分类">'+tabs.map((label,j)=>i===0?'<a href="#indicator/0/object/'+j+'" '+(j===pane?'aria-current="page"':'')+'>'+label+'</a>':'<button type="button" data-tab="'+j+'" aria-pressed="'+(j===pane)+'">'+label+'</button>').join('')+'</nav>':'')+
+   (tabs?'<nav class="lead-tabs" aria-label="台账分类">'+tabs.map((label,j)=>i===0||i===2?'<a href="#indicator/'+i+'/object/'+j+'" '+(j===pane?'aria-current="page"':'')+'>'+label+'</a>':'<button type="button" data-tab="'+j+'" aria-pressed="'+(j===pane)+'">'+label+'</button>').join('')+'</nav>':'')+
    (readError||i===0&&annualError?'<p role="status">部分本机记录无法读取。</p>':'')+
    '<form class="lead-search"><label>查找记录 <input name="query" type="search" value="'+e(filter)+'" placeholder="输入名称、类别或状态"></label> <button type="submit">查询</button></form>'+
    '<div class="lead-scroll"><table><thead><tr>'+[labels[0],labels[1],...(showDate?['日期']:[]),labels[2],'状态',...(actions?['操作']:[])].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+
@@ -201,6 +209,11 @@
   const url=URL.createObjectURL(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=names[i]+(demoMode?'（演示）':'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
+ if(workMode){
+  window.addEventListener('hashchange',render);
+  render();
+  return;
+ }
  window.addEventListener('hashchange',()=>{view=0;filter='';moduleIndex()===0?loadAnnual():render();});
  window.addEventListener('storage',()=>moduleIndex()===0?loadAnnual():render());
  window.addEventListener('focus',()=>moduleIndex()===0?loadAnnual():render());
@@ -220,3 +233,4 @@
  },900);
  if(moduleIndex()===0)loadAnnual();else render();
 })();
+
