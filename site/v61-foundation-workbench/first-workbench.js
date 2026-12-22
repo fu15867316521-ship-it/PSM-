@@ -82,6 +82,46 @@
       '<div class="split">'+panel('待办清单',records(unfinished.slice(0,6)))+
       panel('各板块记录量',bars)+'</div>';
   }
+  function leadershipCharts(isDemo){
+    const axes=['目标指标','风险承诺与研判','组织机构','安全生产会议','安全生产费用','个人行动计划','领导带班与值班','安全文化'];
+    const scores=isDemo?[85,95,100,89,44,83,80,96]:null;
+    const radarPoint=(i,radius)=>{
+      const angle=i*Math.PI/4;
+      return [250+radius*Math.sin(angle),142-radius*Math.cos(angle)];
+    };
+    const polygon=(radii)=>radii.map((r,i)=>radarPoint(i,r).join(',')).join(' ');
+    const radarGrid=[24,48,72,96].map(r=>'<polygon class="chart-grid" points="'+polygon(Array(8).fill(r))+'"/>').join('');
+    const radarAxes=axes.map((label,i)=>{
+      const [x,y]=radarPoint(i,96), [lx,ly]=radarPoint(i,116);
+      const anchor=i===0||i===4?'middle':i<4?'start':'end';
+      return '<line class="chart-grid" x1="250" y1="142" x2="'+x+'" y2="'+y+'"/>'+
+        '<text x="'+lx+'" y="'+(ly+4)+'" text-anchor="'+anchor+'">'+label+(scores?' '+scores[i]:'')+'</text>';
+    }).join('');
+    const scoreShape=scores?'<polygon class="chart-radar" points="'+polygon(scores.map(s=>s*.96))+'"/>':'';
+    const radar=panel('八要素雷达图','<p class="chart-caption">'+(isDemo?'演示评分 · 0–100 分':'本机暂无统一的八要素评分，待录入或接入评分来源。')+'</p>'+
+      '<svg class="lead-chart" viewBox="0 0 500 288" role="img" aria-label="'+(scores?axes.map((label,i)=>label+' '+scores[i]+' 分').join('，'):'安全领导力八要素评分暂无数据')+'">'+radarGrid+radarAxes+scoreShape+'</svg>');
+
+    const year=new Date().getFullYear();
+    const meetings=isDemo?[3,2,3,3,2,2,3,2,2,3,3,0]:Array(12).fill(0);
+    const culture=isDemo?[0,0,0,0,0,3,0,0,2,0,2,0]:null;
+    if(!isDemo){
+      for(const kind of [0,1])for(const record of read('psm-leadership-work-v1:'+year+':2:'+kind)){
+        const match=String(record.held??'').match(new RegExp('^'+year+'-(0[1-9]|1[0-2])-\\d{2}$'));
+        if(record.track===0&&match)meetings[Number(match[1])-1]++;
+      }
+    }
+    const max=Math.max(3,...meetings,...(culture??[]));
+    const tick=Math.ceil(max/3), x=i=>47+i*39, y=n=>232-n/(tick*3)*186;
+    const grid=Array.from({length:4},(_,i)=>i*tick).map(n=>'<line class="chart-grid" x1="47" y1="'+y(n)+'" x2="476" y2="'+y(n)+'"/>'+ 
+      '<text x="35" y="'+(y(n)+4)+'" text-anchor="end">'+n+'</text>').join('');
+    const months=meetings.map((_,i)=>'<text x="'+x(i)+'" y="255" text-anchor="middle">'+(i+1)+'月</text>').join('');
+    const series=(values,style,name)=>'<polyline class="'+style+'" points="'+values.map((n,i)=>x(i)+','+y(n)).join(' ')+'"/>'+ 
+      values.map((n,i)=>'<circle class="'+style+'" cx="'+x(i)+'" cy="'+y(n)+'" r="3"><title>'+(i+1)+'月 '+name+'：'+n+' 次</title></circle>').join('');
+    const trend=panel('会议与文化活动月度分布','<div class="chart-legend"><span>'+ (isDemo?'演示数据':year+' 年 · 本机记录')+'</span><span><b class="chart-meetings-key"></b>会议</span><span><b class="chart-culture-key"></b>文化活动'+(culture?'':'（暂无逐次日期）')+'</span></div>'+
+      '<svg class="lead-chart" viewBox="0 0 500 288" role="img" aria-label="会议与文化活动一至十二月次数，见月度明细">'+grid+months+series(meetings,'chart-meetings','会议')+(culture?series(culture,'chart-culture','文化活动'):'')+'</svg>'+
+      '<details><summary>月度明细</summary>'+table(['月份','会议次数','文化活动次数'],meetings.map((n,i)=>[(i+1)+' 月',n,culture?.[i]??'—']))+'</details>');
+    return '<div class="leadership-charts">'+radar+trend+'</div>';
+  }
   function groupView(index,rows,isDemo){
     const group=groups[index];
     const recordsInGroup=rows.filter(r=>r.group===index);
@@ -99,6 +139,7 @@
       stat('待处理',pending.length,'含待审核、待审批等')+
       stat('已完成',recordsInGroup.length-pending.length,'按当前记录状态汇总')+'</div>'+
       panel('待办事项','<div class="task-grid">'+statuses.map(status=>'<div class="task"><strong>'+pending.filter(r=>r.category===status).length+'</strong>'+taskLabels[status]+'</div>').join('')+'</div>')+
+      (index===0?leadershipCharts(isDemo):'')+
       '<div class="split">'+panel('待办清单',records(pending))+panel('各业务记录量',bars)+'</div>';
   }
   function queue(rows,url){
@@ -121,9 +162,10 @@
     const section=groupIndex>=0?route:route.startsWith('queue')?'queue':route==='reports'?'reports':'home';
     $('#page-title').textContent=nav.find(([id])=>id===section)[1]+(groupIndex>=0?'看板':'');
     document.title=$('#page-title').textContent+' · 安全管理基础要素';
+    const content=groupIndex>=0?groupView(groupIndex,rows,isDemo):section==='queue'?queue(rows,location.hash):section==='reports'?reports():home(rows);
     board.innerHTML='<p class="notice">'+(isDemo?'当前显示演示数据。进入业务页面可使用原有表单办理。':'仅显示当前站点、当前浏览器中的已接入记录。')+'</p>'+
       (errors.length?'<p class="notice error">有 '+errors.length+' 类本机记录无法读取，统计可能不完整。</p>':'')+
-      (groupIndex>=0?groupView(groupIndex,rows,isDemo):section==='queue'?queue(rows,location.hash):section==='reports'?reports():home(rows));
+      content;
     board.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>download(b.dataset.export,rows,isDemo));
     board.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
   }
