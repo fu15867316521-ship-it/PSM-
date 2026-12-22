@@ -63,26 +63,24 @@
   const stat=(label,no,description,url)=>'<a class="stat" href="'+url+'"><span>'+label+'</span><strong>'+no+'</strong><small>'+description+'</small></a>';
   const statuses=['审核','审批','发布','办理'];
   const tasks=rows=>'<div class="task-grid">'+statuses.map(s=>'<a class="task" href="#queue/'+encodeURIComponent(s)+'"><strong>'+rows.filter(r=>r.category===s).length+'</strong>'+({审核:'待审核',审批:'待审批',发布:'待发布或签订',办理:'其他办理'})[s]+'</a>').join('')+'</div>';
+  const moduleLink=(url,title,label)=>'<a class="module-link" href="'+esc(url)+'"><strong>'+esc(title)+'</strong><span>'+esc(label)+' <span aria-hidden="true">→</span></span></a>';
   function home(rows){
     const unfinished=rows.filter(r=>r.category!=='完成');
     const counts=groups.map((g,i)=>[g.name,rows.filter(r=>r.group===i).length]);
     const max=Math.max(1,...counts.map(([,n])=>n));
     const bars=counts.map(([name,n])=>'<div class="bar-label"><span>'+name+'</span><strong>'+n+' 条</strong></div><div class="bar"><b style="width:'+n/max*100+'%"></b></div>').join('');
-    return '<div class="stats">'+stat('业务页面',13,'覆盖三个业务板块','#tab/0')+
+    return panel('业务板块','<div class="module-grid">'+groups.map((g,i)=>moduleLink('#tab/'+i,g.name,g.modules.length+' 项业务')).join('')+'</div>')+
+      '<div class="stats">'+stat('业务页面',13,'覆盖三个业务板块','#tab/0')+
       stat('责任制记录',rows.filter(r=>r.group===1).length,'按现有记录统计','#tab/1')+
       stat('待处理记录',unfinished.length,'按当前记录状态统计','#queue')+
       stat('培训相关记录',rows.filter(r=>r.group===2).length,'包含培训、档案等','#tab/2')+'</div>'+
       panel('待办事项',tasks(rows))+
       '<div class="split">'+panel('待办清单',records(unfinished.slice(0,6)))+
-      panel('各板块记录量',bars+'')+'</div>'+
-      panel('业务模块',table(['板块','业务页','入口'],groups.map((g,i)=>[g.name,g.modules.length+' 个',href('#tab/'+i,'查看业务清单')])));
+      panel('各板块记录量',bars)+'</div>';
   }
-  function groupView(g,index,rows){
-    return panel('业务清单',table(['业务页面','本表收录记录','操作'],g.modules.map(m=>{
-      const n=rows.filter(r=>r.module===m.title).length;
-      const connected=index!==0||![g.modules[0].title,g.modules[2].title].includes(m.title);
-      return [m.title,connected?n+' 条':'在原页面查看',href(m.url,'进入业务')];
-    })))+panel(index===1?'责任制版本台账':'已接入的记录',records(rows.filter(r=>r.group===index)));
+  function groupView(group,index){
+    const modules=index===0?[0,1,3,2,4,5,6,7].map(unit=>group.modules[unit]):group.modules;
+    return panel('业务目录','<div class="module-grid">'+modules.map(module=>moduleLink(module.url,module.title,'进入办理')).join('')+'</div>');
   }
   function queue(rows,url){
     const active=statuses.find(s=>url==='#queue/'+encodeURIComponent(s))||null;
@@ -103,9 +101,11 @@
     const groupIndex=['tab/0','tab/1','tab/2'].indexOf(route);
     const section=groupIndex>=0?route:route.startsWith('queue')?'queue':route==='reports'?'reports':'home';
     $('#page-title').textContent=nav.find(([id])=>id===section)[1];
-    board.innerHTML='<p class="notice">'+(isDemo?'当前显示演示数据。进入业务页面可使用原有表单办理。':'仅显示当前站点、当前浏览器中的已接入记录。')+'</p>'+
+    document.title=$('#page-title').textContent+' · 安全管理基础要素';
+    mode.closest('label').hidden=groupIndex>=0;
+    board.innerHTML=groupIndex>=0?groupView(groups[groupIndex],groupIndex):'<p class="notice">'+(isDemo?'当前显示演示数据。进入业务页面可使用原有表单办理。':'仅显示当前站点、当前浏览器中的已接入记录。')+'</p>'+
       (errors.length?'<p class="notice error">有 '+errors.length+' 类本机记录无法读取，统计可能不完整。</p>':'')+
-      (groupIndex>=0?groupView(groups[groupIndex],groupIndex,rows):section==='queue'?queue(rows,location.hash):section==='reports'?reports():home(rows));
+      (section==='queue'?queue(rows,location.hash):section==='reports'?reports():home(rows));
     board.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>download(b.dataset.export,rows,isDemo));
     board.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
   }
@@ -127,3 +127,4 @@
   window.addEventListener('pageshow',render);
   render();
 })();
+
