@@ -1,8 +1,13 @@
 (() => {
   const workspaces = [
-    { title: '安全领导力', file: '安全领导力.html' },
-    { title: '安全生产责任制', file: '安全生产责任制.html' },
-    { title: '安全教育和培训', file: '安全教育和培训.html' }
+    { title: '安全领导力', file: '安全领导力.html', modules: [
+      [0, '目标指标管理'], [1, '安全风险承诺与研判管理'], [3, '组织机构设置'], [2, '安全生产会议管理'],
+      [4, '安全生产费用管理'], [5, '个人行动计划管理'], [6, '领导带班、值班管理'], [7, '安全文化管理']
+    ] },
+    { title: '安全生产责任制', file: '安全生产责任制.html', modules: [[0, '安全生产责任制管理']] },
+    { title: '安全教育和培训', file: '安全教育和培训.html', modules: [
+      [0, '安全培训管理'], [1, '人员资质和档案管理'], [2, '履职能力验证管理'], [3, '班组安全活动管理']
+    ] }
   ];
   const home = 'index.html';
   const file = decodeURIComponent(location.pathname.split('/').at(-1));
@@ -25,13 +30,27 @@
     link.textContent = label;
     return { link, match };
   }
-  const items = [makeLink('首页看板', home, hash => activeGroup < 0 && !isOverview && !hash)];
+  const items = [makeLink('首页看板', home, hash => !isOverview && visibleGroup(hash) < 0 && !hash)];
+  const submenus = [];
+  function visibleGroup(hash) {
+    if (activeGroup >= 0) return activeGroup;
+    return isOverview ? -1 : Number(hash.match(/^#tab\/([0-2])$/)?.[1] ?? -1);
+  }
   nav.append(items[0].link);
   workspaces.forEach((workspace, group) => {
-    const item = makeLink(workspace.title, workspaceUrl(group), hash =>
-      activeGroup === group || (activeGroup < 0 && !isOverview && hash === `#tab/${group}`));
+    const item = makeLink(workspace.title, workspaceUrl(group), hash => activeGroup < 0 && visibleGroup(hash) === group);
     nav.append(item.link);
     items.push(item);
+    const submenu = document.createElement('div');
+    submenu.className = 'preview-nav-children';
+    for (const [unit, label] of workspace.modules) {
+      const entry = makeLink(label, `${workspace.file}#indicator/${unit}/object/0`, hash =>
+        activeGroup === group && Number(hash.match(/^#indicator\/(\d+)/)?.[1] ?? 0) === unit);
+      submenu.append(entry.link);
+      items.push(entry);
+    }
+    nav.append(submenu);
+    submenus.push(submenu);
   });
   for (const [label, route] of [['审批待办', 'queue'], ['报表与输出', 'reports']]) {
     const item = makeLink(label, `${home}#${route}`, hash => activeGroup < 0 && (isOverview ? route === 'reports' : hash.split('/')[0] === `#${route}`));
@@ -39,8 +58,10 @@
     nav.append(item.link);
   }
   function markCurrent() {
+    const group = visibleGroup(location.hash);
+    submenus.forEach((submenu, index) => { submenu.hidden = index !== group; });
     for (const { link, match } of items) {
-      if (match(location.hash)) link.setAttribute('aria-current', activeGroup >= 0 ? 'location' : 'page');
+      if (match(location.hash)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
   }

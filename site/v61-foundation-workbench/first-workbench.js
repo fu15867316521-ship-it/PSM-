@@ -60,9 +60,13 @@
     (rows.length?rows.map(c=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join(''):'<tr><td class="empty" colspan="'+head.length+'">'+empty+'</td></tr>')+'</tbody></table></div>';
   const href=(url,text)=>'<a href="'+esc(url)+'">'+text+'</a>';
   const records=(rows)=>table(['事项','业务模块','版本','状态','操作'],rows.map(r=>[esc(r.title),esc(r.module),r.version==null?'—':esc(r.version),'<span class="badge" '+(r.category==='完成'?'data-complete':'data-pending')+'>'+esc(r.status)+'</span>',href(r.url,'打开模块')]));
-  const stat=(label,no,description,url)=>'<a class="stat" href="'+url+'"><span>'+label+'</span><strong>'+no+'</strong><small>'+description+'</small></a>';
+  const stat=(label,no,description,url)=>{
+    const contents='<span>'+label+'</span><strong>'+no+'</strong><small>'+description+'</small>';
+    return url?'<a class="stat" href="'+url+'">'+contents+'</a>':'<div class="stat">'+contents+'</div>';
+  };
   const statuses=['审核','审批','发布','办理'];
-  const tasks=rows=>'<div class="task-grid">'+statuses.map(s=>'<a class="task" href="#queue/'+encodeURIComponent(s)+'"><strong>'+rows.filter(r=>r.category===s).length+'</strong>'+({审核:'待审核',审批:'待审批',发布:'待发布或签订',办理:'其他办理'})[s]+'</a>').join('')+'</div>';
+  const taskLabels={审核:'待审核',审批:'待审批',发布:'待发布或签订',办理:'其他办理'};
+  const tasks=rows=>'<div class="task-grid">'+statuses.map(s=>'<a class="task" href="#queue/'+encodeURIComponent(s)+'"><strong>'+rows.filter(r=>r.category===s).length+'</strong>'+taskLabels[s]+'</a>').join('')+'</div>';
   const moduleLink=(url,title,label)=>'<a class="module-link" href="'+esc(url)+'"><strong>'+esc(title)+'</strong><span>'+esc(label)+' <span aria-hidden="true">→</span></span></a>';
   function home(rows){
     const unfinished=rows.filter(r=>r.category!=='完成');
@@ -78,9 +82,24 @@
       '<div class="split">'+panel('待办清单',records(unfinished.slice(0,6)))+
       panel('各板块记录量',bars)+'</div>';
   }
-  function groupView(group,index){
-    const modules=index===0?[0,1,3,2,4,5,6,7].map(unit=>group.modules[unit]):group.modules;
-    return panel('业务目录','<div class="module-grid">'+modules.map(module=>moduleLink(module.url,module.title,'进入办理')).join('')+'</div>');
+  function groupView(index,rows,isDemo){
+    const group=groups[index];
+    const recordsInGroup=rows.filter(r=>r.group===index);
+    const pending=recordsInGroup.filter(r=>r.category!=='完成');
+    const totals=group.modules.map(module=>recordsInGroup.filter(r=>r.module===module.title).length);
+    const max=Math.max(1,...totals);
+    const bars=group.modules.map((module,unit)=>{
+      const label='<div class="bar-label"><span>'+esc(module.title)+'</span><strong>';
+      if(!isDemo && index===0 && [0,2].includes(unit))return label+'业务页查看</strong></div>';
+      const count=totals[unit];
+      return label+count+' 条</strong></div><div class="bar"><b style="width:'+count/max*100+'%"></b></div>';
+    }).join('');
+    return '<div class="stats">'+stat('业务模块',group.modules.length,'左侧可进入办理')+
+      stat('已汇总记录',recordsInGroup.length,isDemo?'演示记录':'本机记录')+
+      stat('待处理',pending.length,'含待审核、待审批等')+
+      stat('已完成',recordsInGroup.length-pending.length,'按当前记录状态汇总')+'</div>'+
+      panel('待办事项','<div class="task-grid">'+statuses.map(status=>'<div class="task"><strong>'+pending.filter(r=>r.category===status).length+'</strong>'+taskLabels[status]+'</div>').join('')+'</div>')+
+      '<div class="split">'+panel('待办清单',records(pending))+panel('各业务记录量',bars)+'</div>';
   }
   function queue(rows,url){
     const active=statuses.find(s=>url==='#queue/'+encodeURIComponent(s))||null;
@@ -100,12 +119,11 @@
     const rows=isDemo?sample.map(args=>row(...args)):localRows();
     const groupIndex=['tab/0','tab/1','tab/2'].indexOf(route);
     const section=groupIndex>=0?route:route.startsWith('queue')?'queue':route==='reports'?'reports':'home';
-    $('#page-title').textContent=nav.find(([id])=>id===section)[1];
+    $('#page-title').textContent=nav.find(([id])=>id===section)[1]+(groupIndex>=0?'看板':'');
     document.title=$('#page-title').textContent+' · 安全管理基础要素';
-    mode.closest('label').hidden=groupIndex>=0;
-    board.innerHTML=groupIndex>=0?groupView(groups[groupIndex],groupIndex):'<p class="notice">'+(isDemo?'当前显示演示数据。进入业务页面可使用原有表单办理。':'仅显示当前站点、当前浏览器中的已接入记录。')+'</p>'+
+    board.innerHTML='<p class="notice">'+(isDemo?'当前显示演示数据。进入业务页面可使用原有表单办理。':'仅显示当前站点、当前浏览器中的已接入记录。')+'</p>'+
       (errors.length?'<p class="notice error">有 '+errors.length+' 类本机记录无法读取，统计可能不完整。</p>':'')+
-      (section==='queue'?queue(rows,location.hash):section==='reports'?reports():home(rows));
+      (groupIndex>=0?groupView(groupIndex,rows,isDemo):section==='queue'?queue(rows,location.hash):section==='reports'?reports():home(rows));
     board.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>download(b.dataset.export,rows,isDemo));
     board.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
   }
