@@ -1,0 +1,27 @@
+
+.leadership-work{margin:0 0 16px;padding:14px;background:#f7faff;border:1px solid #d5e2f1;border-radius:8px;color:#20384f}
+.leadership-work h3,.leadership-work h4,.leadership-work p{margin:0 0 6px}
+.leadership-work .work-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.leadership-work .work-head p,.leadership-work small{font-size:13px;color:#506980}
+.leadership-work .work-year{width:96px}
+.leadership-work .work-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0 14px}
+.leadership-work button{border:1px solid #b3cbe8;border-radius:6px;padding:5px 10px;background:#fff;color:#225e9e;cursor:pointer}
+.leadership-work .work-cards button{display:grid;gap:4px;text-align:left;padding:9px 12px}
+.leadership-work button[aria-pressed=true]{outline:2px solid #5d90c8;background:#edf5ff}
+.leadership-work .work-cards span{font-size:13px}
+.leadership-work .work-scroll{overflow:auto}
+.leadership-work table{width:100%;border-collapse:collapse;margin:10px 0}
+.leadership-work th,.leadership-work td{padding:6px;border:1px solid #d5e2f1;text-align:left}
+.leadership-work th{background:#eaf2fb}
+.leadership-work .leadership-work-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:12px 0;padding:12px;background:white}
+.leadership-work-form label{display:grid;align-content:start;gap:3px}
+.leadership-work input,.leadership-work textarea,.leadership-work select{max-width:100%;border:1px solid #b6cbe3;border-radius:4px;padding:5px;font:inherit;color:inherit}
+.leadership-work .work-status{color:#235741}
+
+.psm-check{margin:12px 0;padding:12px;background:white;border:1px solid #d5e2f1;border-radius:6px}
+.psm-check-fields,.psm-score-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+.psm-check label{display:grid;gap:3px;align-content:start}
+.psm-check fieldset{grid-column:1/-1;border:1px solid #dae4f0}
+.psm-check input[type=checkbox]{justify-self:start}
+.psm-check p[role=status]{margin:7px 0 0;color:#305271}
+@media(max-width:640px){.psm-check-fields{grid-template-columns:1fr}}

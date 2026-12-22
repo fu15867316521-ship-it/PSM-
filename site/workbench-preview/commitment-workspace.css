@@ -1,0 +1,70 @@
+
+#flows[hidden],#commitment-workspace[hidden]{display:none!important}
+#commitment-workspace{max-width:1140px;margin:0 auto 28px;background:#fff;border:1px solid #d7e4f3;border-radius:9px;padding:20px;color:#20384f}
+#commitment-workspace h2,#commitment-workspace h3,#commitment-workspace h4,#commitment-workspace p{margin:0 0 8px}
+#commitment-workspace .commitment-heading,.commitment-actions{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+#commitment-workspace .commitment-heading p{color:#506a83;font-size:14px}
+#commitment-workspace .commitment-actions{justify-content:flex-start}
+#commitment-workspace button{border:1px solid #b8cde6;border-radius:6px;padding:6px 12px;color:#24558a;background:#f5f9ff}
+#commitment-workspace button:hover{background:#e5f0fe}
+#commitment-workspace .commitment-primary{background:#235fa8;color:#fff;border-color:#235fa8}
+#commitment-workspace .commitment-primary:hover{background:#174d90}
+#commitment-workspace .commitment-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0 20px}
+#commitment-workspace .commitment-metrics button{display:grid;justify-items:start;gap:3px;padding:9px 12px}
+#commitment-workspace .commitment-metrics strong{font-size:23px}
+#commitment-workspace button[aria-pressed=true]{outline:2px solid #5c8dc4}
+#commitment-workspace .commitment-empty{padding:18px;border:1px dashed #c5d6e9;margin-top:8px}
+#commitment-workspace .commitment-scroll{overflow:auto}
+#commitment-workspace table{width:100%;border-collapse:collapse;margin:8px 0}
+#commitment-workspace td,#commitment-workspace th{padding:8px 10px;border:1px solid #d7e4f3;text-align:left}
+#commitment-workspace th{background:#edf4fd}
+#commitment-workspace .commitment-detail{margin:15px 0;padding:14px;border:1px solid #d7e4f3;border-radius:7px}
+#commitment-workspace [data-back]{margin-bottom:12px}
+#commitment-workspace .commitment-badge{display:inline-block;background:#eef5fd;color:#224f81;padding:3px 7px;border-radius:4px}
+#commitment-workspace .commitment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+#commitment-workspace label{display:grid;gap:4px;font-size:14px;margin:7px 0}
+#commitment-workspace input,#commitment-workspace textarea{border:1px solid #b8cde6;border-radius:5px;width:100%;padding:6px;font:inherit;color:inherit}
+#commitment-workspace .commitment-items,#commitment-workspace .commitment-paper ol{padding-left:25px}
+#commitment-workspace .commitment-items li{margin-bottom:6px}
+#commitment-workspace .commitment-paper{margin:12px 0;background:#f7faff;border-radius:6px;padding:14px}
+#commitment-message{color:#275b45}
+@media(max-width:720px){#commitment-workspace{padding:12px}#commitment-workspace .commitment-metrics{grid-template-columns:repeat(2,1fr)}#commitment-workspace .commitment-fields{grid-template-columns:1fr}}
+
+#commitment-workspace .commitment-overview{display:grid;grid-template-columns:minmax(170px,.95fr) minmax(0,4fr);align-items:center;gap:14px;margin:14px 0 20px;padding:16px;border:1px solid #a6bfe1;border-radius:14px;background:#f7faff}
+#commitment-workspace .commitment-overview-label h3{color:#246451;margin-bottom:4px}
+#commitment-workspace .commitment-overview-label p,#commitment-workspace .commitment-storage{font-size:13px;color:#526a81}
+#commitment-workspace .commitment-metrics{margin:0}
+#commitment-workspace .commitment-metrics .commitment-count{justify-items:center;width:100%;padding:8px 6px;background:#fff}
+#commitment-workspace .commitment-count strong{font-size:29px;line-height:1.2}
+#commitment-workspace .commitment-count small,#commitment-workspace .commitment-filter{font-size:12px;color:#4d6782;font-weight:400}
+#commitment-workspace .commitment-card-action{width:100%;margin-top:5px;background:#eaf3ff}
+#commitment-workspace .commitment-storage{margin-top:14px}
+@media(max-width:920px){#commitment-workspace .commitment-overview{grid-template-columns:1fr}}
+
+#commitment-workspace select{border:1px solid #b8cde6;border-radius:5px;width:100%;padding:6px;font:inherit;color:inherit;background:white}
+
+#commitment-workspace .commitment-overviews{display:grid;gap:10px;margin-bottom:16px}
+#commitment-workspace .commitment-overviews .commitment-overview{margin:0;padding:10px 13px;grid-template-columns:minmax(155px,1fr) minmax(0,5fr)}
+#commitment-workspace .commitment-overviews h3{margin:0;font-size:16px}
+#commitment-workspace .commitment-overviews .commitment-count{gap:1px;padding:4px}
+#commitment-workspace .commitment-overviews .commitment-count strong{font-size:23px}
+#commitment-workspace .commitment-overviews .commitment-card-action{padding:3px 6px}
+@media(max-width:760px){#commitment-workspace .commitment-overviews .commitment-overview{grid-template-columns:1fr}}
+
+#commitment-workspace .commitment-popover{width:min(960px,93vw);max-height:85vh;overflow:auto;border:1px solid #cedff2;border-radius:9px;padding:18px;color:#20384f;background:white}
+#commitment-workspace .commitment-popover>.commitment-heading{justify-content:flex-end;margin-bottom:8px}
+#commitment-workspace .commitment-overviews{margin-bottom:0}
+
+#commitment-workspace .commitment-role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#commitment-workspace .commitment-role-card{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:14px;min-width:0;padding:18px 10px 12px;background:#f7faff;border:1px solid #b9d0ec;border-radius:7px;text-align:center}
+#commitment-workspace .commitment-role-card h3{font-size:17px;margin:0;overflow-wrap:anywhere}
+#commitment-workspace .commitment-role-actions{display:flex;justify-content:center;gap:7px;width:100%}
+#commitment-workspace .commitment-role-actions button{min-width:0;flex:1;max-width:108px;padding:6px 5px}
+@media(max-width:540px){
+ #commitment-workspace{padding:9px}
+ #commitment-workspace .commitment-role-grid{gap:5px}
+ #commitment-workspace .commitment-role-card{padding:10px 4px 6px}
+ #commitment-workspace .commitment-role-card h3{font-size:13px}
+ #commitment-workspace .commitment-role-actions{gap:3px}
+ #commitment-workspace .commitment-role-actions button{font-size:12px;padding:5px 1px}
+}

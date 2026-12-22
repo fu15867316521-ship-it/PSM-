@@ -1,0 +1,35 @@
+
+#meeting-home[hidden],#detail .leadership-work[hidden]{display:none!important}
+#meeting-home{max-width:900px;margin:0 auto 24px;padding:16px;background:white;border:1px solid #d5e4f4;border-radius:8px;color:#20384f}
+.meeting-toolbar,.meeting-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#meeting-home .meeting-toolbar{justify-content:flex-end;margin-bottom:10px}
+.meeting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.meeting-card{padding:15px 8px 10px;background:#f7faff;border:1px solid #b9d0ec;border-radius:7px;text-align:center}
+.meeting-card h3,.meeting-card p,.meeting-editor h3,.meeting-toolbar h3{margin:0 0 7px}
+.meeting-card p{font-size:13px;color:#486581}
+.meeting-card .meeting-actions{justify-content:center}
+#meeting-home button,#meeting-picker button,.meeting-editor button{border:1px solid #b9d0ec;border-radius:5px;padding:5px 9px;background:#fff;color:#24558a;cursor:pointer}
+#meeting-home .meeting-primary,.meeting-editor .meeting-primary{background:#245fa8;color:#fff}
+#meeting-picker{width:min(840px,92vw);max-height:82vh;overflow:auto;padding:16px;border:1px solid #d5e4f4;border-radius:8px;color:#20384f}
+.meeting-editor{margin-bottom:14px;padding:14px;border:1px solid #d5e4f4;border-radius:7px;background:#f7faff}
+.meeting-editor label{display:grid;gap:4px;margin:8px 0}
+.meeting-editor input:not([type=checkbox]),.meeting-editor textarea,#meeting-year{max-width:100%;padding:5px 7px;border:1px solid #b8cce4;border-radius:4px;font:inherit;color:inherit;background:white}
+#meeting-year{width:92px}
+.meeting-editor .meeting-actions{justify-content:flex-start;margin-top:10px}
+.meeting-scroll{overflow:auto}
+.meeting-scroll table{width:100%;border-collapse:collapse}
+.meeting-scroll th,.meeting-scroll td{border:1px solid #d4e2f1;padding:6px;text-align:left}
+.meeting-scroll th{background:#eaf3ff}
+.meeting-task{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:6px}
+@media(max-width:600px){.meeting-card p{font-size:12px}.meeting-task{grid-template-columns:1fr}}
+
+.meeting-grid{grid-template-columns:minmax(0,1fr)}
+.meeting-minutes,.meeting-references{margin:12px 0;padding:10px;background:white;border:1px solid #d5e4f4;border-radius:6px}
+.meeting-minutes table{width:100%;border-collapse:collapse}
+.meeting-minutes th,.meeting-minutes td{border:1px solid #d5e4f4;padding:6px;text-align:left;white-space:pre-wrap}
+.meeting-minutes th{width:24%;background:#eef5fd}
+.meeting-minutes input,.meeting-minutes textarea{width:100%}
+.meeting-reference{display:grid;gap:5px;margin:7px 0}
+.meeting-reference button{justify-self:start}
+
+#flows:empty{display:none!important}
