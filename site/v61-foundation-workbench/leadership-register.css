@@ -1,0 +1,30 @@
+.leadership-integrated .layout>aside{background:#17353e}
+.leadership-integrated .layout>main{padding-top:18px}
+.leadership-integrated .layout>main>.heading{margin:0 auto 16px;max-width:1440px}
+.leadership-integrated .layout>main :is(#annual-board,#commitment-workspace,#meeting-home,#leadership-process-home,#personal-action-home,#duty-workspace,#culture-workspace){max-width:1440px;margin-inline:auto}
+.leadership-integrated #indicators a{border-radius:5px}
+#leadership-register{max-width:1440px;margin:18px auto 26px;color:#143147}
+#leadership-register .lead-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:13px}
+#leadership-register .lead-metrics>div{display:grid;background:#fff;border:1px solid #d5e3e1;border-top:3px solid #108178;border-radius:9px;padding:11px 14px}
+#leadership-register .lead-metrics span{color:#4a6470}
+#leadership-register .lead-metrics strong{font-size:23px}
+#leadership-register .lead-panel{background:#fff;border:1px solid #d5e3e1;border-radius:11px;padding:16px}
+#leadership-register .lead-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#leadership-register .lead-head h2{font-size:18px;margin:0}
+#leadership-register .lead-head p{color:#4a6470;margin:4px 0 10px;font-size:13px}
+#leadership-register .lead-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#leadership-register :is(input,button){font:inherit;border:1px solid #b7d3cf;border-radius:6px;background:#fff;color:#195e55;padding:5px 8px}
+#leadership-register button:disabled{opacity:.55;cursor:default}
+#leadership-register input[type=number]{width:88px}
+#leadership-register input[type=search]{width:min(220px,65vw)}
+#leadership-register .lead-tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid #e1ebea;margin:5px 0 9px}
+#leadership-register .lead-tabs :is(button,a){display:block;color:#195e55;border:0;background:transparent;padding:8px 10px;text-decoration:none}
+#leadership-register .lead-tabs :is([aria-pressed=true],[aria-current]){box-shadow:inset 0 -2px #108178;font-weight:700}
+#leadership-register form{margin:8px 0 10px}
+#leadership-register .lead-scroll{overflow:auto}
+#leadership-register table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}
+#leadership-register :is(td,th){padding:10px;border-bottom:1px solid #e1ebea}
+#leadership-register th{background:#eaf3f1}
+#leadership-register .lead-status{background:#e4f2ee;color:#175d52;padding:3px 8px;border-radius:8px}
+#leadership-register .lead-empty{color:#4a6470}
+@media(max-width:660px){#leadership-register .lead-metrics{gap:6px}#leadership-register .lead-metrics>div{padding:7px;font-size:12px}#leadership-register .lead-panel{padding:10px}}

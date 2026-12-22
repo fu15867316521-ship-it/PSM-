@@ -1,0 +1,133 @@
+:root {
+  --preview-navy: #172b44;
+  --preview-navy-active: #2b4261;
+  --preview-ink: #17283c;
+  --preview-muted: #53677d;
+  --preview-field: #f0f3f7;
+  --preview-border: #dce4ed;
+  --preview-accent: #ad5a2a;
+  --preview-rail: 234px;
+  color: var(--preview-ink);
+  background: var(--preview-field);
+}
+.preview-rail {
+  background: var(--preview-navy);
+  color: #eef4fb;
+  padding: 22px 14px;
+  overflow: auto;
+}
+.preview-brand {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 21px;
+  padding: 3px 4px 20px;
+  border-bottom: 1px solid #ffffff29;
+  color: inherit;
+  text-decoration: none;
+}
+.preview-brand b { background: #e7edf8; color: #223a58; border-radius: 5px; padding: 6px; font-size: 12px; }
+.preview-brand strong { font-size: 15px; }
+.preview-brand small { color: #b5c6db; display: block; font-size: 12px; font-weight: normal; }
+#preview-nav { display: grid; gap: 4px; }
+#preview-nav :is(a, summary) { color: #e0eaf6; display: block; padding: 8px 10px; line-height: 1.45; border-radius: 5px; font-size: 14px; text-decoration: none; }
+#preview-nav summary { display: list-item; cursor: pointer; font-weight: 650; }
+#preview-nav :is(a, summary):hover, #preview-nav a[aria-current] { color: white; background: var(--preview-navy-active); }
+#preview-nav a[aria-current] { box-shadow: inset 3px 0 #eab584; font-weight: 700; }
+.preview-nav-children { display: grid; gap: 1px; margin: 3px 0 5px 10px; border-left: 1px solid #ffffff2b; }
+#preview-nav .preview-nav-children a { padding: 6px 8px 6px 11px; font-size: 13px; }
+
+.preview-home { --ink: var(--preview-ink); --muted: var(--preview-muted); --border: var(--preview-border); --accent: #29496c; background: var(--preview-field); grid-template-columns: var(--preview-rail) minmax(0, 1fr); }
+.preview-home .preview-rail { position: sticky; top: 0; height: 100vh; }
+.preview-home .toolbar { padding: 19px 27px; }
+.preview-home .toolbar p { color: var(--preview-muted); }
+.preview-home .toolbar h1 { font-size: 25px; }
+.preview-home #board { width: min(100%, 1600px); }
+.preview-home .notice { background: #f5f8fc; color: var(--preview-muted); border-color: var(--preview-border); padding: 8px 13px; }
+.preview-home .notice.error { background: #fff3ea; color: #80420e; }
+.preview-home .panel, .preview-home .stat, .preview-home .task { border-radius: 7px; }
+.preview-home .panel h2 { border-left: 3px solid var(--preview-accent); padding-left: 10px; }
+.preview-home .stat { border-top: 1px solid var(--preview-border); border-left: 3px solid #51749d; }
+.preview-home .stat:nth-child(even) { border-left-color: var(--preview-accent); }
+.preview-home :is(.stat,.task):hover { background: #f2f6fb; }
+.preview-home th { background: #edf2f8; color: #2b4561; }
+.preview-home td { border-color: #e7ecf3; }
+.preview-home #board a:not(.button) { color: #29496c; }
+.preview-home .bar { background: #e9eff6; }
+.preview-home .bar b { background: #54769c; }
+.preview-home .badge { background: #e8f0fa; color: #34587e; white-space: nowrap; }
+.preview-home .badge[data-pending] { background: #fbefe1; color: #804416; }
+.preview-home .badge[data-complete] { background: #e9f4ed; color: #25543b; }
+
+.preview-business { background: var(--preview-field); padding-left: var(--preview-rail); }
+.preview-business > aside.preview-rail { background: var(--preview-navy); position: fixed; inset: 0 auto 0 0; width: var(--preview-rail); z-index: 8; }
+.preview-business > header { position: static; min-height: 0; align-items: stretch; }
+.preview-business > header > .brand, .preview-business .layout > aside { display: none; }
+.preview-business > header:has(> .objects > a:only-child),
+.preview-business > header:has(> .objects:empty) { display: none; }
+.preview-business > header > .objects:empty { display: none; }
+.preview-business > header > .objects a { padding-block: 12px; }
+.preview-business > header > .objects a.active::after { height: 2px; background: var(--preview-accent); }
+.preview-business > .cloud-library-bar { border-color: var(--preview-border); background: #fff; }
+.preview-business .layout { min-height: 75vh; }
+.preview-business .layout > main { padding: 22px 25px 34px; background: transparent; }
+.preview-business .layout > main > .heading { margin-bottom: 15px; }
+.preview-business main #title { font-size: 25px; color: var(--preview-ink); }
+.preview-business #leadership-register .lead-metrics > div { border-color: var(--preview-border); border-top: 1px solid var(--preview-border); border-left: 3px solid #54769c; border-radius: 7px; }
+.preview-business #leadership-register .lead-panel { border-color: var(--preview-border); border-radius: 7px; }
+.preview-business #leadership-register .lead-head h2 { border-left: 3px solid var(--preview-accent); padding-left: 10px; }
+.preview-business #leadership-register th { background: #edf2f8; }
+.preview-business #leadership-register .lead-tabs :is([aria-pressed=true],[aria-current]) { box-shadow: inset 0 -2px var(--preview-accent); }
+.preview-business #leadership-register :is(input,button,.lead-tabs a) { color: #29496c; border-color: var(--preview-border); }
+
+.preview-context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  min-height: 62px;
+  padding: 10px 25px;
+  background: #fff;
+  border-bottom: 1px solid var(--preview-border);
+}
+.preview-context > p { margin: 0; font-size: 13px; font-weight: 700; color: var(--preview-muted); }
+.preview-context > .cloud-library-bar { padding: 0; margin: 0; border: 0; position: static; min-height: 0; }
+.preview-business .layout > main > .heading { padding-inline-start: 12px; border-inline-start: 3px solid var(--preview-accent); }
+.preview-business main #title { margin: 0; }
+.preview-business .layout > main > :is(#annual-board,#commitment-workspace,#meeting-home,#leadership-process-home,#personal-action-home,#duty-workspace,#culture-workspace,#responsibility-workspace,#training-workspace) {
+  width: 100%; max-width: 1440px; margin-inline: auto; border-radius: 8px; border-color: var(--preview-border); background: white;
+}
+.preview-business :is(.annual-card,.commitment-role-card,.meeting-card,.responsibility-card,#training-workspace article,#culture-workspace article) {
+  border: 1px solid var(--preview-border);
+  border-inline-start: 3px solid #54769c;
+  border-radius: 7px;
+  background: #f7f9fc;
+}
+.preview-business :is(.annual-card,.commitment-role-card,.meeting-card,.responsibility-card,#training-workspace article) h3 { color: var(--preview-ink); }
+.preview-business :is(.commitment-primary,.meeting-primary,.annual-actions .primary,.responsibility-actions .primary,.training-actions .primary):not([aria-required=true]):not([data-psm-required]):not(:has(.psm-required-star)) {
+  background: #29496c; border-color: #29496c; color: #fff;
+}
+.preview-business :is(.meeting-scroll,.annual-scroll,.commitment-scroll,.responsibility-table,.training-table,.lead-scroll) thead th { background: #edf2f8; color: #2b4561; }
+.preview-business dialog { border-color: var(--preview-border); border-radius: 9px; }
+.preview-business dialog::backdrop { background: #15294280; }
+.preview-business .dialoghead { border-color: var(--preview-border); }
+.preview-business .dialoghead h2 { color: var(--preview-ink); border-inline-start: 3px solid var(--preview-accent); padding-inline-start: 10px; }
+.preview-business .dialoghead .close { background: #edf2f8; color: #29496c; }
+.preview-overview > header > .topnav:empty { display: none; }
+.preview-overview .layout > main > .heading { margin-inline: auto; }
+
+@media (max-width: 850px) {
+  :root { --preview-rail: 192px; }
+  .preview-home .toolbar, .preview-business .layout > main, .preview-context { padding-inline: 14px; }
+}
+@media (max-width: 720px) {
+  .preview-business { padding-left: 0; }
+  .preview-business > aside.preview-rail, .preview-home .preview-rail { position: static; height: auto; width: auto; max-height: 240px; }
+  .preview-home { display: block; }
+}
+@media print {
+  .preview-rail, .preview-business > aside.preview-rail { display: none; }
+  .preview-business { padding-left: 0; }
+}
