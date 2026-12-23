@@ -126,6 +126,8 @@
 .preview-context > p a { color: #29496c; text-decoration: underline; text-underline-offset: 3px; }
 .preview-context > .cloud-library-bar { padding: 0; margin: 0; border: 0; position: static; min-height: 0; }
 .preview-business .layout > main > .heading { padding-inline-start: 12px; border-inline-start: 3px solid var(--preview-accent); }
+.preview-business.risk-card-page #risk-management-workspace { max-width: 1440px; border-color: var(--preview-border); }
+.preview-business.risk-card-page #risk-management-workspace article { border-color: var(--preview-border); border-inline-start: 3px solid #54769c; background: #f7f9fc; }
 .preview-business main #title { margin: 0; }
 .preview-business .layout > main > :is(#annual-board,#commitment-workspace,#meeting-home,#leadership-process-home,#personal-action-home,#duty-workspace,#culture-workspace,#responsibility-workspace,#training-workspace) {
   width: 100%; max-width: 1440px; margin-inline: auto; border-radius: 8px; border-color: var(--preview-border); background: white;
@@ -162,4 +164,3 @@
   .preview-rail, .preview-business > aside.preview-rail { display: none; }
   .preview-business { padding-left: 0; }
 }
-

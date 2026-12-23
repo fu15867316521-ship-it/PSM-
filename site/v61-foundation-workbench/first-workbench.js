@@ -5,7 +5,7 @@
     ['安全教育和培训','安全教育和培训.html',['安全培训管理','人员资质和档案管理','履职能力验证管理','班组安全活动管理']]
   ];
   const groups=names.map(([name,file,modules])=>({name,modules:modules.map((title,i)=>({title,url:file+'#indicator/'+i+'/object/0'}))}));
-  const nav=[['home','首页看板'],['tab/0',names[0][0]],['tab/1',names[1][0]],['tab/2',names[2][0]],['queue','审批待办'],['reports','报表与输出']];
+  const nav=[['home','安全管理基础要素看板'],['tab/0',names[0][0]],['tab/1',names[1][0]],['tab/2',names[2][0]],['queue','审批待办'],['reports','报表与输出']];
   const sample=[
     [1,0,'演示：装置班长岗位责任制','待审核修订','审核',2],
     [1,0,'演示：生产部责任制修订版','待审批','审批',2],
@@ -73,7 +73,7 @@
     const counts=groups.map((g,i)=>[g.name,rows.filter(r=>r.group===i).length]);
     const max=Math.max(1,...counts.map(([,n])=>n));
     const bars=counts.map(([name,n])=>'<div class="bar-label"><span>'+name+'</span><strong>'+n+' 条</strong></div><div class="bar"><b style="width:'+n/max*100+'%"></b></div>').join('');
-    return panel('业务板块','<div class="module-grid">'+groups.map((g,i)=>moduleLink('#tab/'+i,g.name,g.modules.length+' 项业务')).join('')+'</div>')+
+    return panel('业务板块','<div class="module-grid">'+groups.map((g,i)=>moduleLink('#tab/'+i,g.name,g.modules.length+' 项业务')).join('')+'</div><div class="button-row"><a class="button secondary" href="认识风险理解风险管理.html">进入第二系统 · 认识风险理解风险管理</a></div>')+
       '<div class="stats">'+stat('业务页面',13,'覆盖三个业务板块','#tab/0')+
       stat('责任制记录',rows.filter(r=>r.group===1).length,'按现有记录统计','#tab/1')+
       stat('待处理记录',unfinished.length,'按当前记录状态统计','#queue')+
@@ -187,4 +187,3 @@
   window.addEventListener('pageshow',render);
   render();
 })();
-
