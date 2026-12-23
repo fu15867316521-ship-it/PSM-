@@ -53,6 +53,16 @@
   }
   const nav = document.querySelector('#preview-nav');
   if (!nav) return;
+  if (document.querySelector('#board')) {
+    const page = isRiskHome ? '认识风险理解风险管理' : isPriorityHome ? '重点风险管控' : isImprovementHome ? '吸取教训和持续改进' : '安全管理基础要素';
+    document.body.dataset.metricSystem = page;
+    for(const path of ['metrics-catalog.js','metrics-view.js']){
+      const script=document.createElement('script');
+      script.src=path;
+      script.async=false;
+      document.head.append(script);
+    }
+  }
 
   const workspaceUrl = group => `${home}#tab/${group}`;
   function makeLink(label, href, match) {
@@ -182,3 +192,4 @@
     header.before(context);
   }
 })();
+

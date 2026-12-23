@@ -73,6 +73,23 @@
 .preview-home .module-link:hover { background: #edf3fa; }
 .preview-home .module-link strong { color: var(--preview-ink); }
 .preview-home .module-link > span { font-size: 13px; }
+.workbench-metrics { --metric-border: #dce6f0; }
+.workbench-metrics .metric-group { margin-top: 10px; border: 1px solid var(--metric-border); border-radius: 6px; padding: 0 10px; }
+.workbench-metrics .metric-group > summary { cursor: pointer; padding: 9px 0; font-weight: 650; }
+.workbench-metrics .metric-group > summary small { color: var(--preview-muted); font-weight: 400; margin-left: 6px; }
+.workbench-metrics .metric-row { border-top: 1px solid var(--metric-border); }
+.workbench-metrics .metric-row > summary { display: grid; grid-template-columns: minmax(0,1fr) minmax(100px,34%); gap: 10px; align-items: center; padding: 8px 0; cursor: pointer; list-style: none; }
+.workbench-metrics .metric-row > summary::-webkit-details-marker { display: none; }
+.workbench-metrics .metric-row > summary > span:first-child::before { content: '›'; display: inline-block; margin-right: 8px; color: #416c94; }
+.workbench-metrics .metric-row[open] > summary > span:first-child::before { transform: rotate(90deg); }
+.workbench-metrics .metric-visual { display: flex; align-items: center; gap: 8px; }
+.workbench-metrics meter { width: 100%; min-width: 0; height: 13px; accent-color: #4779a2; }
+.workbench-metrics meter::-webkit-meter-bar { background: #eaf0f7; border: 0; }
+.workbench-metrics meter::-webkit-meter-optimum-value { background: #4779a2; }
+.workbench-metrics .metric-visual strong { min-width: 48px; text-align: right; }
+.workbench-metrics .metric-state { color: var(--preview-muted); font-size: 13px; text-align: right; }
+.workbench-metrics .metric-definition { padding: 10px 12px; margin-bottom: 8px; background: #f2f6fb; border-radius: 5px; font-size: 13px; }
+.workbench-metrics .metric-definition p { white-space: pre-line; }
 .leadership-charts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .leadership-charts .chart-caption, .chart-legend { min-height: 24px; margin: 0; font-size: 13px; color: var(--preview-muted); }
 .chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
@@ -174,3 +191,4 @@
   .preview-rail, .preview-business > aside.preview-rail { display: none; }
   .preview-business { padding-left: 0; }
 }
+
