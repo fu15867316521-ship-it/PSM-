@@ -81,6 +81,7 @@
   const riskIndex = hash => riskGroup >= 0 ? 3 * riskGroup + Number(hash.match(/^#indicator\/(\d+)/)?.[1] ?? 0)
     : Number(hash.match(/^#module\/([0-5])$/)?.[1] ?? -1);
   const riskBoard = makeLink(isRisk ? '认识风险管理风险' : '认识风险理解风险管理', riskHome, hash => isRiskHome && !hash);
+  if (!isRisk) riskBoard.link.classList.add('preview-system-switch');
   nav.append(riskBoard.link);
   items.push(riskBoard);
   if (isRisk) {
@@ -145,3 +146,4 @@
     header.before(context);
   }
 })();
+

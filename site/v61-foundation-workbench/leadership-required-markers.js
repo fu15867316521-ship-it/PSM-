@@ -22,6 +22,10 @@
   }
   function scan(){
     document.querySelectorAll('[data-psm-required]').forEach(host=>mark(host,host.dataset.psmRequired!=='false'));
+    for(const button of document.querySelectorAll('.risk-card-page #detail .risk-work-form button:is([type=submit]:not([value=return]),[data-cloud],[data-read-cloud])')){
+      button.classList.add('risk-required-action');
+      mark(button);
+    }
     for(const field of document.querySelectorAll('input[required],select[required],textarea[required]')){
       if(field.disabled)continue;
       mark(field.labels?.[0]||field.closest('li,td'));
@@ -46,3 +50,4 @@
   navigation.src = "preview-navigation.js";
   document.head.append(navigation);
 }
+
