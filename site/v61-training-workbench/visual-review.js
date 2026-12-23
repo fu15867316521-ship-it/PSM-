@@ -51,8 +51,9 @@
   ].concat(window.psmVisualBusinessSamples||[]);
   const isDone=row=>row.status==='已办结'||row.status==='已验证';
   let current=-1, selection='';
+  const file=decodeURIComponent(location.pathname.split('/').at(-1))||'index.html';
+  const hideDirectoryOnOverview=file==='index.html'||file==='重点风险管控.html';
   function active(){
-    const file=decodeURIComponent(location.pathname.split('/').at(-1))||'index.html';
     return options.findIndex(o=>o.url===file+location.hash);
   }
   const tabs=index=>{
@@ -209,7 +210,7 @@
   function mount(){
     if(board.querySelector('.psm-review')||!board.firstElementChild)return;
     const index=active();
-    if(index<0&&location.hash)return;
+    if(index<0&&(location.hash||hideDirectoryOnOverview))return;
     if(index!==current){current=index;selection='';}
     const section=document.createElement('section');section.className='psm-review';
     section.setAttribute('aria-label','业务内可视化参考');

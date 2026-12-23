@@ -127,7 +127,7 @@
   appendUtilities(foundationNav, false);
   const riskIndex = hash => riskGroup >= 0 ? 3 * riskGroup + Number(hash.match(/^#indicator\/(\d+)/)?.[1] ?? 0)
     : isRiskHome ? Number(hash.match(/^#module\/([0-5])$/)?.[1] ?? -1) : -1;
-  const riskBoard = makeLink('认识风险管理风险', riskHome, hash => isRiskHome && !hash);
+  const riskBoard = makeLink('认识风险管理风险看板', riskHome, hash => isRiskHome && !hash);
   riskNav.append(riskBoard.link);
   items.push(riskBoard);
   riskModules.forEach((label, index) => {
