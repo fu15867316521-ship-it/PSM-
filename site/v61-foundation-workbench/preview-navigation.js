@@ -47,16 +47,30 @@
     link.textContent = label;
     return { link, match };
   }
-  const items = [makeLink(isRisk ? '安全管理基础要素' : '安全管理基础要素看板', home, hash => !isRisk && !isOverview && visibleGroup(hash) < 0 && !hash)];
+  function systemPanel(label, open) {
+    const panel = document.createElement('details');
+    const heading = document.createElement('summary');
+    const links = document.createElement('div');
+    panel.className = 'preview-system';
+    panel.open = open;
+    heading.textContent = label;
+    links.className = 'preview-system-links';
+    panel.append(heading, links);
+    nav.append(panel);
+    return links;
+  }
+  const foundationNav = systemPanel('安全管理基础要素', !isRisk);
+  const riskNav = systemPanel('认识风险理解风险管理', isRisk);
+  const items = [makeLink('安全管理基础要素看板', home, hash => !isRisk && !isOverview && visibleGroup(hash) < 0 && !hash)];
   const submenus = [];
   function visibleGroup(hash) {
     if (activeGroup >= 0) return activeGroup;
-    return isOverview ? -1 : Number(hash.match(/^#tab\/([0-2])$/)?.[1] ?? -1);
+    return isOverview || isRisk ? -1 : Number(hash.match(/^#tab\/([0-2])$/)?.[1] ?? -1);
   }
-  nav.append(items[0].link);
-  if (!isRisk) workspaces.forEach((workspace, group) => {
+  foundationNav.append(items[0].link);
+  workspaces.forEach((workspace, group) => {
     const item = makeLink(workspace.title, workspaceUrl(group), hash => activeGroup < 0 && visibleGroup(hash) === group);
-    nav.append(item.link);
+    foundationNav.append(item.link);
     items.push(item);
     const submenu = document.createElement('div');
     submenu.className = 'preview-nav-children';
@@ -66,35 +80,32 @@
       submenu.append(entry.link);
       items.push(entry);
     }
-    nav.append(submenu);
+    foundationNav.append(submenu);
     submenus.push(submenu);
   });
-  function appendUtilities() {
+  function appendUtilities(target, risk) {
    for (const [label, route] of [['审批待办', 'queue'], ['报表与输出', 'reports']]) {
-    const item = makeLink(label, `${isRisk ? riskHome : home}#${route}`, hash => isRisk
-      ? isRiskHome && hash === `#${route}` : activeGroup < 0 && (isOverview ? route === 'reports' : hash.split('/')[0] === `#${route}`));
+    const item = makeLink(label, `${risk ? riskHome : home}#${route}`, hash => risk
+      ? isRiskHome && hash === `#${route}` : !isRisk && activeGroup < 0 && (isOverview ? route === 'reports' : hash.split('/')[0] === `#${route}`));
     items.push(item);
-    nav.append(item.link);
+    target.append(item.link);
    }
   }
-  if (!isRisk) appendUtilities();
+  appendUtilities(foundationNav, false);
   const riskIndex = hash => riskGroup >= 0 ? 3 * riskGroup + Number(hash.match(/^#indicator\/(\d+)/)?.[1] ?? 0)
-    : Number(hash.match(/^#module\/([0-5])$/)?.[1] ?? -1);
-  const riskBoard = makeLink(isRisk ? '认识风险管理风险' : '认识风险理解风险管理', riskHome, hash => isRiskHome && !hash);
-  if (!isRisk) riskBoard.link.classList.add('preview-system-switch');
-  nav.append(riskBoard.link);
+    : isRiskHome ? Number(hash.match(/^#module\/([0-5])$/)?.[1] ?? -1) : -1;
+  const riskBoard = makeLink('认识风险管理风险', riskHome, hash => isRiskHome && !hash);
+  riskNav.append(riskBoard.link);
   items.push(riskBoard);
-  if (isRisk) {
-    const menu = document.createElement('div');
-    menu.className = 'preview-nav-children';
-    riskModules.forEach((label, index) => {
-      const item = makeLink(label, riskSummary(index), hash => riskIndex(hash) === index);
-      menu.append(item.link);
-      items.push(item);
-    });
-    nav.append(menu);
-    appendUtilities();
-  }
+  const menu = document.createElement('div');
+  menu.className = 'preview-nav-children';
+  riskModules.forEach((label, index) => {
+    const item = makeLink(label, riskSummary(index), hash => riskIndex(hash) === index);
+    menu.append(item.link);
+    items.push(item);
+  });
+  riskNav.append(menu);
+  appendUtilities(riskNav, true);
   function markCurrent() {
     const group = visibleGroup(location.hash);
     submenus.forEach((submenu, index) => { submenu.hidden = index !== group; });
