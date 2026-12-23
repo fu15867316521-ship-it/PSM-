@@ -15,22 +15,29 @@
   const riskSummary = index => `${riskHome}#module/${index}`;
   const riskWork = (index, object = 0) => `${riskPages[Math.floor(index / 3)]}.html#indicator/${index % 3}/object/${object}`;
   const home = 'index.html';
+  const priorityHome = '重点风险管控.html';
+  const priorityPages = ['设备完整性','操作安全','作业安全','相关方','化学品安全和危险化学品重大危险源','变更管理','应急准备与响应'];
   const file = decodeURIComponent(location.pathname.split('/').at(-1));
+  const priorityGroup = priorityPages.indexOf(file.replace(/\.html$/, ''));
+  const isPriorityHome = file === priorityHome;
+  const isPriority = isPriorityHome || priorityGroup >= 0;
   const riskGroup = riskPages.indexOf(file.replace(/\.html$/, ''));
   const isRiskHome = file === riskHome;
   const isRisk = isRiskHome || riskGroup >= 0;
   const activeGroup = workspaces.findIndex(workspace => workspace.file === file);
   const isOverview = document.body.classList.contains('preview-overview');
   if (isRiskHome) window.psmRiskDisplay = { pages: riskPages, modules: riskModules, summary: riskSummary, work: riskWork };
-  if (activeGroup >= 0 || riskGroup >= 0) {
+  if (activeGroup >= 0 || riskGroup >= 0 || priorityGroup >= 0) {
     document.body.classList.add('preview-business');
     const rail = document.createElement('aside');
     rail.className = 'preview-rail';
-    rail.innerHTML = riskGroup>=0
+    rail.innerHTML = priorityGroup>=0
+      ? '<a class="preview-brand" href="'+priorityHome+'"><b>PSM</b><strong>重点风险管控</strong></a><nav id="preview-nav" aria-label="第三系统导航"></nav>'
+      : riskGroup>=0
       ? '<a class="preview-brand" href="'+riskHome+'"><b>PSM</b><strong>认识风险理解风险管理<small>第二系统 · 业务工作台</small></strong></a><nav id="preview-nav" aria-label="第二系统导航"></nav>'
       : '<a class="preview-brand" href="index.html"><b>PSM</b><strong>安全管理基础要素</strong></a><nav id="preview-nav" aria-label="第一系统导航"></nav>';
     document.body.prepend(rail);
-    if (riskGroup >= 0) {
+    if (riskGroup >= 0 || priorityGroup >= 0) {
       const skin = document.createElement('link');
       skin.rel = 'stylesheet';
       skin.href = 'preview.css';
@@ -59,13 +66,14 @@
     nav.append(panel);
     return links;
   }
-  const foundationNav = systemPanel('安全管理基础要素', !isRisk);
+  const foundationNav = systemPanel('安全管理基础要素', !isRisk && !isPriority);
   const riskNav = systemPanel('认识风险理解风险管理', isRisk);
-  const items = [makeLink('安全管理基础要素看板', home, hash => !isRisk && !isOverview && visibleGroup(hash) < 0 && !hash)];
+  const priorityNav = systemPanel('重点风险管控', isPriority);
+  const items = [makeLink('安全管理基础要素看板', home, hash => !isRisk && !isPriority && !isOverview && visibleGroup(hash) < 0 && !hash)];
   const submenus = [];
   function visibleGroup(hash) {
     if (activeGroup >= 0) return activeGroup;
-    return isOverview || isRisk ? -1 : Number(hash.match(/^#tab\/([0-2])$/)?.[1] ?? -1);
+    return isOverview || isRisk || isPriority ? -1 : Number(hash.match(/^#tab\/([0-2])$/)?.[1] ?? -1);
   }
   foundationNav.append(items[0].link);
   workspaces.forEach((workspace, group) => {
@@ -86,7 +94,7 @@
   function appendUtilities(target, risk) {
    for (const [label, route] of [['审批待办', 'queue'], ['报表与输出', 'reports']]) {
     const item = makeLink(label, `${risk ? riskHome : home}#${route}`, hash => risk
-      ? isRiskHome && hash === `#${route}` : !isRisk && activeGroup < 0 && (isOverview ? route === 'reports' : hash.split('/')[0] === `#${route}`));
+      ? isRiskHome && hash === `#${route}` : !isRisk && !isPriority && activeGroup < 0 && (isOverview ? route === 'reports' : hash.split('/')[0] === `#${route}`));
     items.push(item);
     target.append(item.link);
    }
@@ -104,6 +112,11 @@
     items.push(item);
   });
   appendUtilities(riskNav, true);
+  for(const [label,hash] of [['重点风险管控看板',''],...priorityPages.map((name,i)=>[name,`#tab/${i}`]),['审批待办','#queue'],['报表与输出','#reports']]){
+    const item=makeLink(label,priorityHome+hash,current=>isPriorityHome&&current===hash);
+    priorityNav.append(item.link);
+    items.push(item);
+  }
   function markCurrent() {
     const group = visibleGroup(location.hash);
     submenus.forEach((submenu, index) => { submenu.hidden = index !== group; });
@@ -115,13 +128,15 @@
   addEventListener('hashchange', markCurrent);
   markCurrent();
 
-  if (activeGroup >= 0 || isOverview || riskGroup >= 0) {
+  if (activeGroup >= 0 || isOverview || riskGroup >= 0 || priorityGroup >= 0) {
     const context = document.createElement('div');
     const breadcrumb = document.createElement('p');
     const header = document.querySelector('body > header');
     const outputControls = document.querySelector('.cloud-library-bar');
     context.className = 'preview-context';
-    if (riskGroup >= 0) {
+    if (priorityGroup >= 0) {
+      breadcrumb.append(makeLink('重点风险管控', priorityHome).link, ' / ',makeLink(priorityPages[priorityGroup],`${priorityHome}#tab/${priorityGroup}`).link,' / 办理');
+    } else if (riskGroup >= 0) {
       breadcrumb.append(makeLink('认识风险理解风险管理', riskHome).link, ' / ');
       const moduleTitle = document.createElement('span');
       const syncTitle = () => {
@@ -155,4 +170,3 @@
     header.before(context);
   }
 })();
-

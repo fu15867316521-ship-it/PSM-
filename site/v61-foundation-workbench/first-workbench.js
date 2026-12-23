@@ -73,7 +73,7 @@
     const counts=groups.map((g,i)=>[g.name,rows.filter(r=>r.group===i).length]);
     const max=Math.max(1,...counts.map(([,n])=>n));
     const bars=counts.map(([name,n])=>'<div class="bar-label"><span>'+name+'</span><strong>'+n+' 条</strong></div><div class="bar"><b style="width:'+n/max*100+'%"></b></div>').join('');
-    return panel('业务板块','<div class="module-grid">'+groups.map((g,i)=>moduleLink('#tab/'+i,g.name,g.modules.length+' 项业务')).join('')+'</div><div class="button-row"><a class="button secondary" href="认识风险理解风险管理.html">进入第二系统 · 认识风险理解风险管理</a></div>')+
+    return panel('业务板块','<div class="module-grid">'+groups.map((g,i)=>moduleLink('#tab/'+i,g.name,g.modules.length+' 项业务')).join('')+'</div><div class="button-row"><a class="button secondary" href="认识风险理解风险管理.html">进入第二系统 · 认识风险理解风险管理</a><a class="button secondary" href="重点风险管控.html">进入第三系统 · 重点风险管控</a></div>')+
       '<div class="stats">'+stat('业务页面',13,'覆盖三个业务板块','#tab/0')+
       stat('责任制记录',rows.filter(r=>r.group===1).length,'按现有记录统计','#tab/1')+
       stat('待处理记录',unfinished.length,'按当前记录状态统计','#queue')+
