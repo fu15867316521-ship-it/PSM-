@@ -1,6 +1,7 @@
 (() => {
   const catalog=window.psmPriorityCatalog, pages=Object.keys(catalog);
   const board=document.querySelector('#board'),mode=document.querySelector('#mode'),title=document.querySelector('#page-title');
+  const systemName=document.body.dataset.workbenchTitle||'重点风险管控';
   const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
   const link=(url,text)=>'<a href="'+esc(url)+'">'+esc(text)+'</a>';
   const work=(page,unit)=>page+'.html#indicator/'+unit+'/object/0';
@@ -53,11 +54,10 @@
       return {...row,step:catalog[row.page][row.unit].objects[row.object][next],done:next>=row.end};
     });
   }
-  const examples=pages.map(page=>{
-    const {cards,objects}=catalog[page][0];
+  const examples=pages.flatMap(page=>catalog[page].slice(0,systemName==='重点风险管控'?1:undefined).map(({cards,objects},unit)=>{
     const card=cards[0];
-    return {page,unit:0,name:card.label,note:'演示记录',step:objects[card.object][card.stages[0]],done:false};
-  });
+    return {page,unit,name:card.label,note:'演示记录',step:objects[card.object][card.stages[0]],done:false};
+  }));
   const state=row=>row.done?'已提交全部环节':row.step?'待'+row.step:'待核对';
   const recordTable=rows=>table(['板块','业务','对象','记录摘要','状态','操作'],rows.map(row=>[
     esc(row.page),esc(catalog[row.page][row.unit].name),esc(row.name),esc(row.note||'—'),esc(state(row)),link(work(row.page,row.unit),'进入办理')
@@ -66,7 +66,7 @@
     const cell=v=>{const s=String(v??'');return '"'+(/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(s)?"'":"")+s.replaceAll('"','""')+'"';};
     const lines=[['数据范围','板块','业务','对象','记录摘要','状态'],...rows.map(row=>[isDemo?'演示':'本机',row.page,catalog[row.page][row.unit].name,row.name,row.note,state(row)])];
     const url=URL.createObjectURL(new Blob(['\uFEFF',lines.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download='重点风险管控记录清单'+(isDemo?'（演示）':'')+'.csv';a.click();
+    const a=document.createElement('a');a.href=url;a.download=systemName+'记录清单'+(isDemo?'（演示）':'')+'.csv';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   let request=0;
@@ -74,17 +74,17 @@
     const sequence=++request;
     const hash=location.hash,isDemo=mode.value==='demo';
     const index=Number(hash.match(/^#tab\/([0-6])$/)?.[1]??-1), page=pages[index];
-    title.textContent=page||({'#queue':'审批待办','#reports':'报表与输出'}[hash]??'重点风险管控看板');
-    document.title=title.textContent+' · 重点风险管控';
+    title.textContent=page||({'#queue':'审批待办','#reports':'报表与输出'}[hash]??systemName+'看板');
+    document.title=title.textContent+' · '+systemName;
     let rows=examples,warning='';
     if(!isDemo){
       try{rows=summarize(await read());}catch{rows=[];warning='<p class="notice error">无法读取本机记录。</p>';}
     }
     if(sequence!==request)return;
     const notice='<p class="notice">'+(isDemo?'当前显示演示数据，进入办理后使用原业务记录。':'当前汇总此浏览器中的业务记录，原有历史资料可在各办理页查阅。')+'</p>'+warning;
-    if(hash==='#queue'){board.innerHTML=notice+panel('审批待办',recordTable(rows.filter(row=>!row.done&&/审核|审批|批准|验收|评审/.test(row.step??''))));return;}
+    if(hash==='#queue'){board.innerHTML=notice+panel('待核对与验收',recordTable(rows.filter(row=>!row.done&&/审核|审批|批准|验收|评审|闭环验证/.test(row.step??''))));return;}
     if(hash==='#reports'){
-      board.innerHTML=notice+panel('重点风险管控记录清单','<div class="button-row"><button id="priority-export" type="button" class="button">导出 CSV</button><a class="button secondary" href="https://psm-output-library-fu2026.mighty-rhino-9335.chatgpt.site/library.html" target="_blank" rel="noopener">打开输出库</a></div>');
+      board.innerHTML=notice+panel(systemName+'记录清单','<div class="button-row"><button id="priority-export" type="button" class="button">导出 CSV</button><a class="button secondary" href="https://psm-output-library-fu2026.mighty-rhino-9335.chatgpt.site/library.html" target="_blank" rel="noopener">打开输出库</a></div>');
       board.querySelector('#priority-export').onclick=()=>csv(rows,isDemo);
       return;
     }
@@ -102,4 +102,3 @@
   for(const event of ['hashchange','pageshow','focus'])window.addEventListener(event,render);
   render();
 })();
-

@@ -113,6 +113,7 @@
     wrapper.className='word-stage-content';
     const items=WORD_STEPS[context.group][context.card.object][j];
     wrapper.innerHTML=items.map(wordItemHtml).join('');
+    const referenceItems=layout[context.group].referenceItems||[];
     for(const table of wrapper.querySelectorAll('table')){
       const item=table.closest('[data-source-item]');
       table.querySelectorAll('th,td,caption').forEach((cell,index)=>{
@@ -123,7 +124,8 @@
       const id=field.dataset.wordEdit;
       field.dataset.originalText=field.textContent;
       if (Object.hasOwn(record?.values||{},id)) field.textContent=record.values[id];
-      if (editable&&(field.hasAttribute('contenteditable')||!field.dataset.originalText.trim())){
+      const isReference=referenceItems.includes(field.closest('[data-source-item]')?.dataset.sourceItem);
+      if (editable&&!isReference&&(field.hasAttribute('contenteditable')||!field.dataset.originalText.trim())){
         field.setAttribute('contenteditable','plaintext-only');field.setAttribute('role','textbox');field.tabIndex=0;
       } else {field.removeAttribute('contenteditable');field.removeAttribute('role');field.removeAttribute('tabindex');}
     }
@@ -1004,6 +1006,72 @@
           ]
         }
       ]
+    }
+  ],
+  "事故和事件": [
+    {
+      "cards": [
+        {
+          "label": "事故",
+          "object": 0,
+          "stages": [
+            0,
+            1,
+            3,
+            6
+          ]
+        },
+        {
+          "label": "事件",
+          "object": 1,
+          "stages": [
+            0,
+            1,
+            3,
+            6
+          ]
+        }
+      ],
+      "referenceItems": [
+        "d5-t1",
+        "d5-t2",
+        "d5-t3",
+        "d5-t4"
+      ]
+    }
+  ],
+  "绩效评估与持续改进": [
+    {
+      "cards": [
+        {
+          "label": "绩效考核",
+          "object": 0,
+          "stages": [
+            0,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "referenceItems": [
+        "d5-t5"
+      ]
+    },
+    {
+      "cards": [
+        {
+          "label": "标准化自评",
+          "object": 0,
+          "stages": [
+            0,
+            1,
+            3,
+            5
+          ]
+        }
+      ],
+      "referenceItems": []
     }
   ]
 });

@@ -58,7 +58,7 @@ window.PSMCloud={request,catalog,snapshot,upload,base:CLOUD};
 })();
 
 (() => {
-  const pages=['设备完整性','操作安全','作业安全','相关方','化学品安全和危险化学品重大危险源','变更管理','应急准备与响应'];
+  const pages=['设备完整性','操作安全','作业安全','相关方','化学品安全和危险化学品重大危险源','变更管理','应急准备与响应','事故和事件','绩效评估与持续改进'];
   if(typeof MATERIAL_PAGE==='undefined'||!pages.includes(MATERIAL_PAGE))return;
   for(const path of ['priority-workspace.js','preview-navigation.js']){
     const script=document.createElement('script');
