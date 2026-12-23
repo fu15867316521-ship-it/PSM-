@@ -97,14 +97,12 @@
   const riskBoard = makeLink('认识风险管理风险', riskHome, hash => isRiskHome && !hash);
   riskNav.append(riskBoard.link);
   items.push(riskBoard);
-  const menu = document.createElement('div');
-  menu.className = 'preview-nav-children';
   riskModules.forEach((label, index) => {
     const item = makeLink(label, riskSummary(index), hash => riskIndex(hash) === index);
-    menu.append(item.link);
+    item.link.classList.add('preview-risk-module');
+    riskNav.append(item.link);
     items.push(item);
   });
-  riskNav.append(menu);
   appendUtilities(riskNav, true);
   function markCurrent() {
     const group = visibleGroup(location.hash);
