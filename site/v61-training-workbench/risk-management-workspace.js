@@ -115,8 +115,8 @@
         '<tr><td>'+esc(r.name)+'</td><td>'+esc(state(g,i,r))+'</td><td><button type="button" data-open="'+esc(r.id)+'">'+
         (eligible(r)?'打开记录':'查阅')+'</button></td></tr>').join('')+'</tbody></table></div>':
         '<div class="risk-table"><table><thead><tr><th scope="col">记录</th><th scope="col">当前状态</th><th scope="col">操作</th></tr></thead><tbody>'+
-        '<tr><td>'+esc('演示：'+(scope?scope+' · ':'')+GROUPS[g].objects[i].name+'记录')+'</td><td>'+
-        esc('待'+steps(g,i)[j])+'</td><td><button type="button" data-ledger-example>查看示例</button></td></tr></tbody></table></div>')+legacyPanel+'</section>');
+        window.psmDemoLedgerUnits.map(unit=>'<tr><td>'+esc('演示：'+unit+' · '+(scope?scope+' · ':'')+GROUPS[g].objects[i].name+'记录')+'</td><td>'+
+        esc('待'+steps(g,i)[j])+'</td><td><button type="button" data-ledger-example>查看示例</button></td></tr>').join('')+'</tbody></table></div>')+legacyPanel+'</section>');
     detail.querySelector('[data-new]')?.addEventListener('click',()=>open(g,i,0,null,false,back,scope));
     detail.querySelector('[data-preview]').onclick=()=>open(g,i,j,null,true,back,scope);
     detail.querySelector('[data-history]')?.addEventListener('click',()=>history(g,i,null,back));

@@ -195,10 +195,10 @@
        rows.map(r=>'<tr data-subject="'+esc(subjectOf(g,i,r))+'"><td>'+esc(r.name)+'</td>'+(g>0?'<td>'+esc(subjectOf(g,i,r)||'原表尚未填写')+'</td>':'')+
          '<td>'+esc(isSingle(g)?'已保存':r.step===0?'草稿':r.step>=groups[g].length?'已完成':'待'+workActions[g][r.step])+'</td><td><button type="button" data-record="'+esc(r.id)+'">打开记录</button></td></tr>').join('')+'</tbody></table></div>':
        '<div class="training-table"><table><thead><tr><th>记录</th>'+(g>0?'<th>'+(g===3?'部门/班组':'原表对象')+'</th>':'')+
-       '<th>状态</th><th>操作</th></tr></thead><tbody><tr><td>'+esc('演示：'+GROUPS[g].objects[i].name+'记录')+'</td>'+
-       (g>0?'<td>'+esc(g===3?(teamSelection||'运行一班'):GROUPS[g].objects[i].name)+'</td>':'')+
+       '<th>状态</th><th>操作</th></tr></thead><tbody>'+window.psmDemoLedgerUnits.map(unit=>'<tr><td>'+esc('演示：'+unit+' · '+GROUPS[g].objects[i].name+'记录')+'</td>'+
+       (g>0?'<td>'+esc(g===3?(teamSelection||unit):GROUPS[g].objects[i].name)+'</td>':'')+
        '<td>'+(mode==='view'?'已归档':mode==='plan'?'待编制':'待办理')+
-       '</td><td><button type="button" data-ledger-example>查看示例</button></td></tr></tbody></table></div>')+'</section>');
+       '</td><td><button type="button" data-ledger-example>查看示例</button></td></tr>').join('')+'</tbody></table></div>')+'</section>');
     detail.querySelector('[data-new]')?.addEventListener('click',()=>open(g,i,0,null,false,mode));
     detail.querySelector('[data-history]')?.addEventListener('click',()=>history(g,i));
     detail.querySelector('[data-record-filter]')?.addEventListener('input',event=>{

@@ -85,9 +85,9 @@
           '<button type="button" data-record="'+esc(r.id)+'">'+(view==='编制'&&r.stage===4?'查看已发布版本':'打开')+'</button>'+
           (view==='编制'&&r.stage===4&&newestPublished(r,all)?' <button type="button" data-revise="'+esc(r.id)+'">发起修订</button>':'')+
         '</td></tr>').join('')+'</tbody></table></div>':'<div class="responsibility-table"><table><thead><tr><th>办理对象</th><th>版本</th><th>办理状态</th><th>操作</th></tr></thead><tbody>'+
-        '<tr><td>'+esc('演示：'+(object?.name||context.section.label)+'安全生产责任制')+'</td><td>第 1 版</td><td>'+
+        window.psmDemoLedgerUnits.map((unit,index)=>'<tr><td>'+esc('演示：'+unit+' · '+(object?.name||context.section.label)+'安全生产责任制')+'</td><td>第 '+(1+index%3)+' 版</td><td>'+
         (view==='考核'?'已发布':view==='编制'?'待编制':'待审核修订')+
-        '</td><td><button type="button" data-ledger-example>查看示例</button></td></tr></tbody></table></div>')+'</section>');
+        '</td><td><button type="button" data-ledger-example>查看示例</button></td></tr>').join('')+'</tbody></table></div>')+'</section>');
     detail.querySelector('[data-new]')?.addEventListener('click',()=>open('编制'));
     detail.querySelector('[data-preview]')?.addEventListener('click',()=>open('监督考核'));
     detail.querySelectorAll('[data-record]').forEach(button=>button.onclick=()=>{

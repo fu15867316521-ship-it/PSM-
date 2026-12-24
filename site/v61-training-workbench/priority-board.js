@@ -54,11 +54,14 @@
       return {...row,step:catalog[row.page][row.unit].objects[row.object][next],done:next>=row.end};
     });
   }
-  const examples=pages.flatMap((page,index)=>catalog[page].map(({cards,objects},unit)=>{
+  const examples=pages.flatMap((page,index)=>Array.from({length:8},(_,sample)=>{
+    const units=catalog[page];
+    const unit=units.length>8?Math.floor(sample*units.length/8):sample%units.length;
+    const {cards,objects}=units[unit];
     const card=cards[0];
-    const done=(index+unit)%5===4;
-    const stage=card.stages[(index+unit)%card.stages.length];
-    const area=['常压装置','生产运行部','储运车间'][(index+unit)%3];
+    const done=(index+sample)%5===4;
+    const stage=card.stages[(index+sample)%card.stages.length];
+    const area=window.psmDemoLedgerUnits[(index+sample)%8];
     return {page,unit,name:card.label,note:'演示：'+area+' · '+card.label,step:objects[card.object][stage],done,example:true};
   }));
   const state=row=>row.done?'已提交全部环节':row.step?'待'+row.step:'待核对';

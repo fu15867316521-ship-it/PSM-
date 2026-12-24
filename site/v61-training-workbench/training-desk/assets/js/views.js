@@ -352,6 +352,23 @@
           { date:exampleYear+'-07-04', title:'演示：储运车间应急培训', _planName:'DEMO-JH-02', trainer:'周讲师', hours:4, closedFlag:'未闭环（缺1项）' }
         ]
       };
+      var additional = [
+        ['王工','D4','合成车间','工艺技术员','工艺异常识别与报告',4],
+        ['陈师傅','D8','储运车间','罐区操作员','罐区泄漏应急演练',4],
+        ['赵工','D2','安全环保部','安全管理人员','隐患排查与闭环复核',6],
+        ['钱师傅','D4','合成车间','装置检修人员','检维修作业安全交底',4],
+        ['孙师傅','D8','储运车间','班组长','岗位交接与现场巡检',3],
+        ['郑工','D2','安全环保部','培训管理员','年度培训效果评价',3]
+      ];
+      additional.forEach(function (entry, i) {
+        var no=String(i+3).padStart(2,'0'), code='DEMO-JH-'+no;
+        examples.people.push({ code:'DEMO-0'+no, name:'演示：'+entry[0], deptId:entry[1], _deptName:entry[2],
+          _postName:entry[3], postCat:entry[1]==='D2'?'管理岗位':'技术及操作岗位', edu:i%2?'大专':'本科', title:'—', status:'在岗' });
+        examples.plans.push({ code:code, name:'演示：'+entry[4], year:exampleYear, category:'专项培训', hours:entry[5],
+          month:3+i, _deptName:entry[2], trainer:'示例讲师', planStatusShow:i%3?'已批准':'待审批' });
+        examples.sessions.push({ date:exampleYear+'-0'+(3+i)+'-16', title:'演示：'+entry[4], _planName:code,
+          trainer:'示例讲师', hours:entry[5], closedFlag:i%2?'已闭环':'未闭环（缺1项）' });
+      });
       rows = (examples[collKey] || []).map(function (record, index) {
         return Object.assign({ id:'demo-ledger-'+index, ledgerExample:true },record);
       });
