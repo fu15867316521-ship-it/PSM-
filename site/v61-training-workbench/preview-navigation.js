@@ -136,13 +136,16 @@
   workspaces.forEach((workspace, group) => {
     const submenu = businessPanel(foundationNav, workspace.title, hash => visibleGroup(hash) === group);
     appendLink(submenu, workspace.title + '看板', workspaceUrl(group), hash => !isTraining && activeGroup < 0 && visibleGroup(hash) === group);
-    if (group === 2) for (const [name, route] of trainingRoutes) {
-      appendLink(submenu, name, trainingPage + '#/' + route, hash => isTraining &&
-        (hash === '#/' + route || (route === 'sessions' && hash === '#/archive') ||
-          (route === 'people' && ['#/org','#/posts','#/certs','#/specials','#/visitors'].includes(hash))));
+    if (group === 2) {
+      for (const [name, route] of trainingRoutes) {
+        appendLink(submenu, name, trainingPage + '#/' + route, hash => isTraining &&
+          (hash === '#/' + route || (route === 'sessions' && hash === '#/archive') ||
+            (route === 'people' && ['#/org','#/posts','#/certs','#/specials','#/visitors'].includes(hash))));
+      }
+      return;
     }
     for (const [unit, label] of workspace.modules) {
-      const entry = makeLink(group === 2 && unit === 1 ? '原人员资质和档案管理' : label, `${workspace.file}#indicator/${unit}/object/0`, hash =>
+      const entry = makeLink(label, `${workspace.file}#indicator/${unit}/object/0`, hash =>
         activeGroup === group && Number(hash.match(/^#indicator\/(\d+)/)?.[1] ?? 0) === unit);
       submenu.append(entry.link);
       items.push(entry);
