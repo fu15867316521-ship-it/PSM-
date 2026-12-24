@@ -1,3 +1,5 @@
 #board.risk-info-board { max-width: none; width: 100%; padding: 0 }
 .risk-info-frame { display: block; width: 100%; min-height: 500px; height: calc(100vh - 95px); height: calc(100dvh - 95px); border: 0; background: #f3f6fa }
 .toolbar .mode-label[hidden] { display: none }
+.risk-group-progress { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.risk-group-progress progress { flex: 1 1 150px; max-width: 480px; accent-color: #24749a; }

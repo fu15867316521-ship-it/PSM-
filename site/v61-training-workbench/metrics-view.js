@@ -33,8 +33,9 @@
     if(hash.startsWith('#queue')||hash==='#reports')return;
     const groupFromHash=Number(hash.match(/^#tab\/(\d+)$/)?.[1]??-1);
     const isRisk=system==='认识风险理解风险管理';
+    const riskGroup=isRisk?window.psmRiskDisplay.groupIndex(hash):-1;
     const riskModule=Number(hash.match(/^#module\/([0-5])$/)?.[1]??-1);
-    const active=isRisk?[1,4].indexOf(riskModule):groupFromHash;
+    const active=isRisk?(riskGroup>=0?riskGroup:[1,4].indexOf(riskModule)):groupFromHash;
     if(isRisk&&riskModule>=0&&active<0)return;
     const selected=active>=0?[active]:groups.map((_,i)=>i);
     if(!selected.every(i=>data[i]))return;

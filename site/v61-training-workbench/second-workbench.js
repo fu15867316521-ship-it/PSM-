@@ -1,5 +1,5 @@
 (() => {
-  const {pages, modules, summary, work} = window.psmRiskDisplay;
+  const {pages, modules, summary, work, groupIndex} = window.psmRiskDisplay;
   const board = document.querySelector('#board');
   const mode = document.querySelector('#mode');
   const title = document.querySelector('#page-title');
@@ -69,6 +69,26 @@
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  function groupBoard(group, records, isDemo) {
+    const scoped=records.filter(row=>Math.floor(row.module/3)===group);
+    const pending=scoped.filter(row=>!complete(row));
+    const cards=modules.slice(group*3,group*3+3).map((name,offset)=>{
+      const index=group*3+offset;
+      const total=scoped.filter(row=>row.module===index).length;
+      const todo=pending.filter(row=>row.module===index).length;
+      return '<a class="module-link" href="'+escape(summary(index))+'"><strong>'+escape(name)+'</strong><span>'+
+        total+' 条记录 · '+todo+' 条待处理</span></a>';
+    }).join('');
+    const done=scoped.length-pending.length;
+    const progress='<label for="risk-group-progress">办结或登记进度</label>'+
+      '<progress id="risk-group-progress" max="'+Math.max(1,scoped.length)+'" value="'+done+'"></progress>'+
+      '<strong>'+done+' / '+scoped.length+' 条</strong>';
+    return '<div class="stats">'+stat('业务模块',3)+stat('已汇总记录',scoped.length)+
+      stat('待处理',pending.length)+stat('已办结或登记',done)+'</div>'+
+      panel('业务模块','<div class="module-grid">'+cards+'</div>')+
+      panel('办理进度','<div class="risk-group-progress">'+progress+'</div>')+
+      panel('待办清单',table(pending,isDemo,true));
+  }
   function render(){
     const embedded = !location.hash;
     mode.closest('label').hidden = embedded;
@@ -82,14 +102,19 @@
       return;
     }
     const active=Number(location.hash.match(/^#module\/([0-5])$/)?.[1]??-1);
+    const group=groupIndex(location.hash);
     const isDemo=mode.value==='demo';
     const {records,invalid}=isDemo?{records:examples,invalid:false}:localRecords();
     const scoped=active<0?records:records.filter(row=>row.module===active);
     const pending=scoped.filter(row=>!complete(row));
     const queue=location.hash==='#queue', reports=location.hash==='#reports';
-    title.textContent=queue?'审批待办':reports?'报表与输出':active<0?'风险管理看板':modules[active];
+    title.textContent=queue?'审批待办':reports?'报表与输出':group>=0?pages[group]+'看板':active<0?'风险管理看板':modules[active];
     document.title=title.textContent+' · 认识风险理解风险管理';
     const notice=invalid?'<p class="notice error">部分本机记录无法读取，统计可能不完整。</p>':'';
+    if(group>=0){
+      board.innerHTML=notice+groupBoard(group,records,isDemo);
+      return;
+    }
     if(queue){
       board.innerHTML=notice+panel('待审核与审批',table(pending.filter(row=>!row.returned&&reviewSteps.has(states[row.module][row.next])),isDemo,true));
       return;

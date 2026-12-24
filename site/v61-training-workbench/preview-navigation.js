@@ -13,6 +13,7 @@
   const riskPages = ['安全生产信息与合规审核','安全风险管理和双重预防机制建设'];
   const riskModules = ['安全生产信息管理','合规性管理','安全管理制度管理','安全风险辨识与评价管理','安全检查和隐患排查管理','工艺危害分析管理'];
   const riskSummary = index => `${riskHome}#module/${index}`;
+  const riskGroupIndex = hash => Number(hash.match(/^#group\/([01])$/)?.[1] ?? -1);
   const riskWork = (index, object = 0) => `${riskPages[Math.floor(index / 3)]}.html#indicator/${index % 3}/object/${object}`;
   const home = 'index.html';
   const trainingPage = 'training.html';
@@ -48,7 +49,7 @@
   const isRisk = isRiskHome || riskGroup >= 0;
   const activeGroup = workspaces.findIndex(workspace => workspace.file === file);
   const isOverview = document.body.classList.contains('preview-overview');
-  if (isRiskHome) window.psmRiskDisplay = { pages: riskPages, modules: riskModules, summary: riskSummary, work: riskWork };
+  if (isRiskHome) window.psmRiskDisplay = { pages: riskPages, modules: riskModules, summary: riskSummary, work: riskWork, groupIndex: riskGroupIndex };
   if (activeGroup >= 0 || riskGroup >= 0 || priorityGroup >= 0 || improvementGroup >= 0) {
     document.body.classList.add('preview-business');
     const rail = document.createElement('aside');
@@ -165,7 +166,9 @@
   riskNav.append(riskBoard.link);
   items.push(riskBoard);
   riskPages.forEach((label, group) => {
-    const submenu = businessPanel(riskNav, label, hash => Math.floor(riskIndex(hash) / 3) === group);
+    const onBoard = hash => isRiskHome && riskGroupIndex(hash) === group;
+    const submenu = businessPanel(riskNav, label, hash => onBoard(hash) || Math.floor(riskIndex(hash) / 3) === group);
+    appendLink(submenu, label + '看板', riskHome + '#group/' + group, onBoard);
     for (let index = group * 3; index < group * 3 + 3; index++) {
       appendLink(submenu, riskModules[index], riskSummary(index), hash => riskIndex(hash) === index);
     }
