@@ -78,8 +78,7 @@
     const queue=location.hash==='#queue', reports=location.hash==='#reports';
     title.textContent=queue?'审批待办':reports?'报表与输出':active<0?'风险管理看板':modules[active];
     document.title=title.textContent+' · 认识风险理解风险管理';
-    const notice='<p class="notice">'+(isDemo?'当前显示演示数据。进入办理后使用原业务记录。':'当前显示本机已接入的业务记录。HAZOP 报告的上传和历史提交在原办理页查看。')+'</p>'+
-      (invalid?'<p class="notice error">部分本机记录无法读取，统计可能不完整。</p>':'');
+    const notice=invalid?'<p class="notice error">部分本机记录无法读取，统计可能不完整。</p>':'';
     if(queue){
       board.innerHTML=notice+panel('待审核与审批',table(pending.filter(row=>!row.returned&&reviewSteps.has(states[row.module][row.next])),isDemo,true));
       return;

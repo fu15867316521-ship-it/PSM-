@@ -183,7 +183,7 @@
   const workLink='?view=work#indicator/'+i+'/object/'+((i===0||i===2)?pane:0);
   root.innerHTML='<section class="lead-metrics" aria-label="当前范围统计">'+[[recordNames[i],scoped.length],['待处理',pending],['已确认或归档',archived]].map(([label,n])=>'<div><span>'+e(label)+'</span><strong>'+n+'</strong></div>').join('')+'</section>'+
    '<div class="lead-entry"><a class="lead-work-link" href="'+workLink+'">进入办理</a></div>'+
-   '<section class="lead-panel"><div class="lead-head"><div><h2>'+e(names[i])+'台账</h2><p>'+(demoMode?'当前显示演示数据。':'当前显示此浏览器保存的业务记录。')+'</p></div>'+
+   '<section class="lead-panel"><div class="lead-head"><div><h2>'+e(names[i])+'台账</h2></div>'+
    '<div class="lead-controls">'+([0,2].includes(i)?'<label>台账年度 <input data-year type="number" min="2000" max="2100" value="'+year+'"></label>':'')+
    '<button type="button" data-mode aria-pressed="'+demoMode+'">'+(demoMode?'切换到本机台账':'查看演示台账')+'</button><button type="button" data-export>导出清单</button></div></div>'+
    (tabs?'<nav class="lead-tabs" aria-label="台账分类">'+tabs.map((label,j)=>i===0||i===2?'<a href="#indicator/'+i+'/object/'+j+'" '+(j===pane?'aria-current="page"':'')+'>'+label+'</a>':'<button type="button" data-tab="'+j+'" aria-pressed="'+(j===pane)+'">'+label+'</button>').join('')+'</nav>':'')+

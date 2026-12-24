@@ -134,8 +134,7 @@
       const count=totals[unit];
       return label+count+' 条</strong></div><div class="bar"><b style="width:'+count/max*100+'%"></b></div>';
     }).join('');
-    const trainingDesk=index===2?panel('原安全培训工作台',
-      '<div class="button-row"><a class="button" href="training-desk/index.html">打开原安全培训工作台</a></div>'):'';
+    const trainingDesk=index===2?'<div class="button-row"><a class="button" href="training-desk/index.html">安全培训工作台</a></div>':'';
     return trainingDesk+'<div class="stats">'+stat('业务模块',group.modules.length,'左侧可进入办理')+
       stat('已汇总记录',recordsInGroup.length,isDemo?'演示记录':'本机记录')+
       stat('待处理',pending.length,'含待审核、待审批等')+
@@ -165,8 +164,7 @@
     $('#page-title').textContent=nav.find(([id])=>id===section)[1]+(groupIndex>=0?'看板':'');
     document.title=$('#page-title').textContent+' · 安全管理基础要素';
     const content=groupIndex>=0?groupView(groupIndex,rows,isDemo):section==='queue'?queue(rows,location.hash):section==='reports'?reports():home(rows);
-    board.innerHTML='<p class="notice">'+(isDemo?'当前显示演示数据。进入业务页面可使用原有表单办理。':'仅显示当前站点、当前浏览器中的已接入记录。')+'</p>'+
-      (errors.length?'<p class="notice error">有 '+errors.length+' 类本机记录无法读取，统计可能不完整。</p>':'')+
+    board.innerHTML=(errors.length?'<p class="notice error">有 '+errors.length+' 类本机记录无法读取，统计可能不完整。</p>':'')+
       content;
     board.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>download(b.dataset.export,rows,isDemo));
     board.querySelector('[data-print]')?.addEventListener('click',()=>window.print());

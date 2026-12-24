@@ -81,7 +81,7 @@
       try{rows=summarize(await read());}catch{rows=[];warning='<p class="notice error">无法读取本机记录。</p>';}
     }
     if(sequence!==request)return;
-    const notice='<p class="notice">'+(isDemo?'当前显示演示数据，进入办理后使用原业务记录。':'当前汇总此浏览器中的业务记录，原有历史资料可在各办理页查阅。')+'</p>'+warning;
+    const notice=warning;
     if(hash==='#queue'){board.innerHTML=notice+panel('待核对与验收',recordTable(rows.filter(row=>!row.done&&/审核|审批|批准|验收|评审|闭环验证/.test(row.step??''))));return;}
     if(hash==='#reports'){
       board.innerHTML=notice+panel(systemName+'记录清单','<div class="button-row"><button id="priority-export" type="button" class="button">导出 CSV</button><a class="button secondary" href="https://psm-output-library-fu2026.mighty-rhino-9335.chatgpt.site/library.html" target="_blank" rel="noopener">打开输出库</a></div>');

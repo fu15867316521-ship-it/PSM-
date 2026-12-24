@@ -196,8 +196,8 @@
     const option=options[index], [rows,label]=filtered(index,option.rows);
     section.innerHTML=tabs(index)+'<div class="rv-header"><h2>'+option.title+'</h2><span class="rv-badge">交互预览 · 演示记录</span></div>'+
       '<div class="rv-grid"><section class="rv-card rv-plot">'+chart(index,option.rows)+'<p class="rv-note">'+option.note+'</p></section><section class="rv-card"><div class="rv-card-top"><h3>'+esc(label)+'（'+rows.length+'）</h3><button type="button" data-filter="">清除筛选</button></div>'+
-      (rows.length?'<div class="rv-scroll"><table class="rv-table"><thead><tr><th scope="col">事项</th><th scope="col">状态</th><th scope="col">业务入口</th></tr></thead><tbody>'+rows.slice(0,selection?rows.length:5).map(row=>'<tr><td>'+esc(row.name)+(index===7?'<small class="rv-record-kind">'+esc(row.module)+'</small>':'')+'</td><td><span class="rv-tag">'+esc(row.status)+'</span></td><td><a href="'+esc(row.url)+'">进入办理</a></td></tr>').join('')+'</tbody></table></div>':'<p class="rv-empty">这个选择下没有演示记录。</p>')+
-      (!selection&&rows.length>5?'<p class="rv-note">当前显示前 5 条，点选图表可看该组记录。</p>':'')+'<p class="rv-note">入口打开原业务页面，演示事项仅用于体验筛选。</p></section></div>';
+      (rows.length?'<div class="rv-scroll"><table class="rv-table"><thead><tr><th scope="col">事项</th><th scope="col">状态</th><th scope="col">业务入口</th></tr></thead><tbody>'+rows.map(row=>'<tr><td>'+esc(row.name)+(index===7?'<small class="rv-record-kind">'+esc(row.module)+'</small>':'')+'</td><td><span class="rv-tag">'+esc(row.status)+'</span></td><td><a href="'+esc(row.url)+'">进入办理</a></td></tr>').join('')+'</tbody></table></div>':'<p class="rv-empty">这个选择下没有演示记录。</p>')+
+      '</section></div>';
     if(index===0)radar(section.querySelector('canvas'),option.rows);
     if(option.style==='line')drawTrend(section.querySelector('canvas'),option.rows);
   }
