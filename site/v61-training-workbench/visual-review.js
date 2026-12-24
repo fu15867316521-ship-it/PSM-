@@ -216,7 +216,7 @@
     section.setAttribute('aria-label','业务内可视化参考');
     if(index>=0){render(section,index);section.addEventListener('click',event=>{const button=event.target.closest('[data-filter]');if(button)choose(button.dataset.filter);});}
     else section.innerHTML=tabs(-1);
-    const stats=board.querySelector(':scope > .stats');
+    const stats=board.querySelector(':scope > :is(.stats,.priority-summary)');
     const notice=board.querySelector(':scope > .notice');
     if(stats&&index>=0)stats.after(section);else if(notice)notice.after(section);else board.prepend(section);
   }

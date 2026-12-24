@@ -3,3 +3,28 @@
 /* The existing business pages share the workbench palette and retain their page structure. */
 body:not(.workbench) aside{background:#17353e;color:white}body:not(.workbench) aside :is(a,.back){color:#e6f3f2}body:not(.workbench) aside a:is(.active,:hover,.back){background:#27524f;color:#fff;border-color:#46716e}body:not(.workbench) header .brand{color:#17353e}body:not(.workbench) main{background:#edf3f3}
 .split .panel:first-child table{white-space:normal}.split .panel:first-child th:nth-child(n+3),.split .panel:first-child td:nth-child(n+3){white-space:nowrap}.split .panel:first-child td,.split .panel:first-child th{padding-inline:8px}@media(min-width:1051px){.split{grid-template-columns:1.5fr 1fr}}
+#board.priority-overview { width: 100%; padding-inline: 20px; }
+#board.priority-overview > :not(.priority-summary) { max-width: 1398px; margin-inline: auto; }
+.priority-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.priority-kpi { min-width: 0; padding: 12px; background: #fff; border: 1px solid #dce4ed; border-left: 4px solid #256fd0; border-radius: 8px; }
+.priority-kpi.orange { border-left-color: #e88126; }
+.priority-kpi.green { border-left-color: #20966d; }
+.priority-kpi > span, .priority-kpi p { color: #53677d; font-size: 13px; }
+.priority-kpi strong, .priority-todo strong { color: #172b44; font-size: 26px; line-height: 1.2; }
+.priority-kpi small { margin-left: 3px; color: #53677d; }
+.priority-kpi p { margin: 4px 0 0; }
+.priority-todos { display: flex; flex-wrap: wrap; gap: 10px; }
+.priority-todo { position: relative; display: grid; min-width: 150px; padding: 9px 14px 9px 30px; border: 1px solid #dce4ed; border-radius: 8px; color: #354f6c; text-decoration: none; font-size: 13px; }
+.priority-todo::before { content: ''; position: absolute; top: 50%; left: 13px; width: 7px; height: 7px; border-radius: 50%; background: #e88126; transform: translateY(-50%); }
+.priority-todo strong { font-size: 21px; }
+.priority-todo.is-empty::before { background: #acbdce; }
+.priority-todo.is-empty strong { color: #61758a; }
+.priority-todo:hover { border-color: #82a5cf; background: #f2f7fd; }
+@media (max-width: 1250px) {
+  .priority-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  #board.priority-overview { padding-inline: 13px; }
+  .priority-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .priority-todo { min-width: 0; flex: 1 1 130px; }
+}

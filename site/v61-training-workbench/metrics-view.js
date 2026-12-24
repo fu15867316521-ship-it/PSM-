@@ -30,7 +30,7 @@
   function mount(){
     if(board.classList.contains('risk-info-board')||board.querySelector('.workbench-metrics')||!board.firstElementChild)return;
     const hash=location.hash;
-    if(hash.startsWith('#queue')||hash==='#reports')return;
+    if(hash.startsWith('#queue')||hash.startsWith('#todo/')||hash==='#reports')return;
     const groupFromHash=Number(hash.match(/^#tab\/(\d+)$/)?.[1]??-1);
     const isRisk=system==='认识风险理解风险管理';
     const riskGroup=isRisk?window.psmRiskDisplay.groupIndex(hash):-1;
@@ -47,7 +47,7 @@
         const rows=data[i].map((entry,j)=>row(entry,isDemo,i*8+j)).join('');
         return selected.length===1?rows:'<details class="metric-group" '+(i===selected[0]?'open':'')+'><summary>'+esc(groups[i])+' <small>'+data[i].length+' 项</small></summary>'+rows+'</details>';
       }).join('');
-    const stats=board.querySelector(':scope > .stats');
+    const stats=board.querySelector(':scope > :is(.stats,.priority-summary)');
     if(stats)stats.after(panel);else board.append(panel);
   }
   new MutationObserver(mount).observe(board,{childList:true});

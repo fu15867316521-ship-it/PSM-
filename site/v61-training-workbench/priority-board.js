@@ -62,6 +62,45 @@
   const recordTable=rows=>table(['板块','业务','对象','记录摘要','状态','操作'],rows.map(row=>[
     esc(row.page),esc(catalog[row.page][row.unit].name),esc(row.name),esc(row.note||'—'),esc(state(row)),link(work(row.page,row.unit),'进入办理')
   ]));
+  const needsReview=row=>/审核|审批|批准|验收|评审|闭环验证/.test(row.step??'');
+  const followUp=row=>/整改|处置|改进|关闭/.test(row.step??'');
+  const isImprovement=systemName==='吸取教训和持续改进';
+  const todoGroups=isImprovement?
+    [
+      ['follow-up','待整改或改进',followUp], ['review','待复评或验证',needsReview],
+      ['incidents','待办事故和事件',row=>row.page===pages[0]],
+      ['performance','待办绩效考核',row=>row.unit===0], ['self-review','待办自评',()=>true]
+    ]:[
+      ['review','待审核或验收',needsReview], ['follow-up','待整改或处置',followUp],
+      ['planning','待计划或编制',row=>/计划|编制|申请/.test(row.step??'')],
+      ['records','待登记或上传',row=>/登记|上传|记录|台账/.test(row.step??'')],
+      ['other','其他待办理',()=>true]
+    ];
+  function todoCounts(pending){
+    const counts=todoGroups.map(()=>[]);
+    for(const row of pending)counts[todoGroups.findIndex(([, ,match])=>match(row))].push(row);
+    return counts;
+  }
+  function overview(rows,pending,categories){
+    const done=rows.length-pending.length;
+    const cards=[
+      ['业务板块',pages.length,'个','本系统覆盖的板块','blue'],
+      ['业务事项',pages.reduce((n,p)=>n+catalog[p].length,0),'项','已纳入管理的事项','orange'],
+      ['已汇总记录',rows.length,'条','按业务办理记录汇总','blue'],
+      ['待处理',pending.length,'条','尚有环节待提交','orange'],
+      ['已办结',done,'条','全部环节已提交','green'],
+      ['办结率',rows.length?Math.round(done/rows.length*100):'—',rows.length?'%':'',
+        rows.length?done+' / '+rows.length+' 条已办结':'暂无办理记录','green']
+    ];
+    return '<div class="priority-summary"><section class="priority-kpis" aria-label="看板统计">'+
+      cards.map(([label,value,unit,note,tone])=>'<div class="priority-kpi '+tone+'"><span>'+esc(label)+
+        '</span><div><strong>'+value+'</strong><small>'+unit+'</small></div><p>'+esc(note)+'</p></div>').join('')+
+      '</section>'+panel('待办事项','<div class="priority-todos">'+todoGroups.map(([id,label],i)=>{
+        const count=categories[i].length;
+        return '<a class="priority-todo'+(count?'':' is-empty')+'" href="#todo/'+id+'"><strong>'+count+
+          '</strong><span>'+esc(label)+'</span></a>';
+      }).join('')+'</div>')+'</div>';
+  }
   function csv(rows,isDemo){
     const cell=v=>{const s=String(v??'');return '"'+(/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(s)?"'":"")+s.replaceAll('"','""')+'"';};
     const lines=[['数据范围','板块','业务','对象','记录摘要','状态'],...rows.map(row=>[isDemo?'演示':'本机',row.page,catalog[row.page][row.unit].name,row.name,row.note,state(row)])];
@@ -74,7 +113,8 @@
     const sequence=++request;
     const hash=location.hash,isDemo=mode.value==='demo';
     const index=Number(hash.match(/^#tab\/([0-6])$/)?.[1]??-1), page=pages[index];
-    title.textContent=page||({'#queue':'审批待办','#reports':'报表与输出'}[hash]??systemName+'看板');
+    const todo=todoGroups.findIndex(([id])=>hash==='#todo/'+id);
+    title.textContent=todo>=0?todoGroups[todo][1]:page||({'#queue':'审批待办','#reports':'报表与输出'}[hash]??systemName+'看板');
     document.title=title.textContent+' · '+systemName;
     let rows=examples,warning='';
     if(!isDemo){
@@ -82,7 +122,15 @@
     }
     if(sequence!==request)return;
     const notice=warning;
-    if(hash==='#queue'){board.innerHTML=notice+panel('待核对与验收',recordTable(rows.filter(row=>!row.done&&/审核|审批|批准|验收|评审|闭环验证/.test(row.step??''))));return;}
+    board.classList.toggle('priority-overview', !hash);
+    const pending=rows.filter(row=>!row.done);
+    const categories=todoCounts(pending);
+    if(todo>=0){
+      board.innerHTML=notice+panel(title.textContent,'<div class="button-row"><a class="button secondary" href="'+esc(location.pathname)+'">返回看板</a></div>'+
+        recordTable(categories[todo]));
+      return;
+    }
+    if(hash==='#queue'){board.innerHTML=notice+panel('待核对与验收',recordTable(pending.filter(needsReview)));return;}
     if(hash==='#reports'){
       board.innerHTML=notice+panel(systemName+'记录清单','<div class="button-row"><button id="priority-export" type="button" class="button">导出 CSV</button><a class="button secondary" href="https://psm-output-library-fu2026.mighty-rhino-9335.chatgpt.site/library.html" target="_blank" rel="noopener">打开输出库</a></div>');
       board.querySelector('#priority-export').onclick=()=>csv(rows,isDemo);
@@ -93,9 +141,7 @@
         panel('办理记录',recordTable(rows.filter(row=>row.page===page)));
       return;
     }
-    const stats=[['业务板块',pages.length],['业务事项',pages.reduce((n,p)=>n+catalog[p].length,0)],['已汇总记录',rows.length],['待处理',rows.filter(row=>!row.done).length]];
-    board.innerHTML=notice+'<div class="stats">'+stats.map(([label,count])=>'<div class="stat"><span>'+label+'</span><strong>'+count+'</strong></div>').join('')+'</div>'+
-      panel('待办清单',recordTable(rows.filter(row=>!row.done)));
+    board.innerHTML=notice+overview(rows,pending,categories)+panel('待办清单',recordTable(pending));
   }
   try{if(sessionStorage.getItem('psm-first-preview-mode')==='local')mode.value='local';}catch{}
   mode.addEventListener('change',()=>{try{sessionStorage.setItem('psm-first-preview-mode',mode.value);}catch{}render();});
