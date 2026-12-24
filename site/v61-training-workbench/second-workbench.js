@@ -77,7 +77,7 @@
       title.textContent = '认识风险管理风险看板';
       document.title = title.textContent + ' · 认识风险理解风险管理';
       if (!board.querySelector('.risk-info-frame')) {
-        board.innerHTML = '<iframe class="risk-info-frame" src="safety-info/index.html" title="安全生产信息管理平台"></iframe>';
+        board.innerHTML = '<iframe class="risk-info-frame" src="safety-info/index.html?embedded=1" title="安全生产信息管理平台"></iframe>';
       }
       return;
     }

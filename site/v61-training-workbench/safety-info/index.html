@@ -208,6 +208,15 @@ table.t td.mono{white-space:nowrap}
 .kv .v{color:#17324D;word-break:break-all}
 @media(max-width:1100px){.split{display:block}.sidebox{width:auto;margin-bottom:12px}}
 </style>
+<script>
+  if (new URLSearchParams(location.search).get('embedded') === '1') {
+    document.documentElement.classList.add('psm-embedded');
+  }
+</script>
+<style>
+  .psm-embedded .app > .side,
+  .psm-embedded .main > .top { display: none; }
+</style>
 </head>
 
 <body>
