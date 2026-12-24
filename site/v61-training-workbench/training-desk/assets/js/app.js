@@ -67,6 +67,7 @@
     if (r.key === 'sign') { document.body.classList.add('public'); VIEWS.signPage(main, r.param); return; }
     if (r.key === 'survey') { document.body.classList.add('public'); VIEWS.surveyPage(main, r.param); return; }
     document.body.classList.remove('public');
+    if (TrainingIntegrated.redirect(r.key)) return;
 
     switch (r.key) {
       case 'uploads': TrainingIntegrated.uploads(main); break;

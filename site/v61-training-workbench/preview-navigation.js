@@ -139,8 +139,7 @@
     if (group === 2) {
       for (const [name, route] of trainingRoutes) {
         appendLink(submenu, name, trainingPage + '#/' + route, hash => isTraining &&
-          (hash === '#/' + route || (route === 'sessions' && hash === '#/archive') ||
-            (route === 'people' && ['#/org','#/posts','#/certs','#/specials','#/visitors'].includes(hash))));
+            (hash === '#/' + route || (route === 'sessions' && hash === '#/archive')));
       }
       return;
     }

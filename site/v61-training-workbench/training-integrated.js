@@ -1,16 +1,56 @@
 window.TrainingIntegrated = (() => {
-  const people = [['people','人员台账'],['org','组织架构'],['posts','岗位任职标准'],
-    ['certs','证书台账'],['specials','三级／转岗教育'],['visitors','外来人员教育']];
   const running = [['sessions','实施与归档'],['archive','一人一档'],['uploads','过程记录上传']];
-  const resources = [['dashboard','培训统计'],['alerts','预警中心'],['courses','课程库'],
-    ['activities','班组安全活动'],['assessments','履职能力评估'],['evidence','证据包'],
-    ['clause','标准条款对照'],['settings','设置']];
+  const integrated = new Set(['people','needs','matrix','plans', ...running.map(([route]) => route)]);
+  const deskGroups = [
+    ['总览', [['dashboard','工作台首页'],['alerts','预警中心']]],
+    ['基础管理', [['org','组织架构'],['posts','岗位任职标准'],['courses','课程库']]],
+    ['培训运行', [['activities','班组安全活动']]],
+    ['特定人员', [['specials','三级／转岗教育'],['visitors','外来人员教育'],['certs','证书台账']]],
+    ['评价与档案', [['assessments','履职能力评估'],['evidence','证据包']]],
+    ['系统', [['clause','标准条款对照'],['settings','设置']]]
+  ];
+  const onDesk = document.body.classList.contains('training-desk-original');
+  const deskRoleRoutes = {
+    dept: ['dashboard','alerts','posts','courses','activities','specials','visitors','certs','assessments','clause'],
+    team: ['dashboard','alerts','activities','clause']
+  };
   const labels = ['课件','培训签到表','培训效果评价表'];
 
+  function redirect(route) {
+    if (onDesk === !integrated.has(route)) return false;
+    location.replace((onDesk ? '../training.html' : 'training-desk/index.html') + location.search + location.hash);
+    return true;
+  }
+
   function connect(main, route) {
+    if (onDesk) {
+      const sidebar = document.querySelector('#sidebar');
+      const role = DB.S.role;
+      const groups = role === 'emp' ? [['我的', [['my','我的培训档案']]]] : deskGroups;
+      sidebar.replaceChildren(...groups.flatMap(([label, entries]) => {
+        const allowed = deskRoleRoutes[role];
+        const visible = allowed ? entries.filter(([key]) => allowed.includes(key)) : entries;
+        if (!visible.length) return [];
+        const group = document.createElement('div');
+        group.className = 'nav-group';
+        const title = document.createElement('div');
+        title.className = 'nav-title';
+        title.textContent = label;
+        group.append(title);
+        for (const [key, name] of visible) {
+          const link = document.createElement('a');
+          link.className = 'nav-item' + (key === route ? ' active' : '');
+          link.href = '#/' + key;
+          link.textContent = name;
+          if (key === route) link.setAttribute('aria-current','page');
+          group.append(link);
+        }
+        return group;
+      }));
+      return;
+    }
     const tools = document.querySelector('#training-tools');
-    const group = [people, running, resources].find(items => items.some(([key]) => key === route))
-      || (route === 'matrix' ? [['courses','维护课程库'],['posts','维护岗位任职标准']] : []);
+    const group = running.some(([key]) => key === route) ? running : [];
     tools.replaceChildren(...group.map(([key, label]) => {
       const link = document.createElement('a');
       link.href = '#/' + key;
@@ -107,5 +147,5 @@ window.TrainingIntegrated = (() => {
     reload().catch(() => { status.textContent = '无法读取本机文件记录。'; });
   }
 
-  return { connect, uploads };
+  return { connect, redirect, uploads };
 })();
