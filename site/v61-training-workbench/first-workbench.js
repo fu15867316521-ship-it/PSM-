@@ -134,9 +134,8 @@
       const count=totals[unit];
       return label+count+' 条</strong></div><div class="bar"><b style="width:'+count/max*100+'%"></b></div>';
     }).join('');
-    const trainingDesk=index===2?panel('安全教育培训工作台',
-      '<p>从这里办理年度培训计划、培训实施与归档、班组活动、证书台账和履职能力评估。下方看板沿用 PSM 的展示数据。</p>'+
-      '<div class="button-row"><a class="button" href="training-desk/index.html">打开培训工作台</a></div>'):'';
+    const trainingDesk=index===2?panel('培训统计与预警',
+      '<div class="button-row"><a class="button" href="training.html#/dashboard">查看培训统计</a><a class="button secondary" href="training.html#/alerts">查看预警</a></div>'):'';
     return trainingDesk+'<div class="stats">'+stat('业务模块',group.modules.length,'左侧可进入办理')+
       stat('已汇总记录',recordsInGroup.length,isDemo?'演示记录':'本机记录')+
       stat('待处理',pending.length,'含待审核、待审批等')+

@@ -15,6 +15,11 @@
   const riskSummary = index => `${riskHome}#module/${index}`;
   const riskWork = (index, object = 0) => `${riskPages[Math.floor(index / 3)]}.html#indicator/${index % 3}/object/${object}`;
   const home = 'index.html';
+  const trainingPage = 'training.html';
+  const trainingRoutes = [
+    ['人员资质和档案管理', 'people'], ['需求调研', 'needs'], ['岗位课程矩阵', 'matrix'],
+    ['年度计划', 'plans'], ['实施与归档', 'sessions'], ['过程记录上传', 'uploads']
+  ];
   const priorityHome = '重点风险管控.html';
   const priorityPages = ['设备完整性','操作安全','作业安全','相关方','化学品安全和危险化学品重大危险源','变更管理','应急准备与响应'];
   const improvementHome = '吸取教训和持续改进.html';
@@ -31,6 +36,7 @@
     "绩效评估与持续改进": ["绩效考核管理","自评管理"]
   };
   const file = decodeURIComponent(location.pathname.split('/').at(-1));
+  const isTraining = file === trainingPage;
   const improvementGroup = improvementPages.indexOf(file.replace(/\.html$/, ''));
   const isImprovementHome = file === improvementHome;
   const isImprovement = isImprovementHome || improvementGroup >= 0;
@@ -122,18 +128,21 @@
     target.append(item.link);
   }
   function visibleGroup(hash) {
+    if (isTraining) return 2;
     if (activeGroup >= 0) return activeGroup;
     return isOverview || isRisk || isPriority || isImprovement ? -1 : Number(hash.match(/^#tab\/([0-2])$/)?.[1] ?? -1);
   }
   foundationNav.append(items[0].link);
   workspaces.forEach((workspace, group) => {
     const submenu = businessPanel(foundationNav, workspace.title, hash => visibleGroup(hash) === group);
-    appendLink(submenu, workspace.title + '看板', workspaceUrl(group), hash => activeGroup < 0 && visibleGroup(hash) === group);
-    if (group === 2) {
-      submenu.append(makeLink('打开培训工作台', 'training-desk/index.html', () => false).link);
+    appendLink(submenu, workspace.title + '看板', workspaceUrl(group), hash => !isTraining && activeGroup < 0 && visibleGroup(hash) === group);
+    if (group === 2) for (const [name, route] of trainingRoutes) {
+      appendLink(submenu, name, trainingPage + '#/' + route, hash => isTraining &&
+        (hash === '#/' + route || (route === 'sessions' && hash === '#/archive') ||
+          (route === 'people' && ['#/org','#/posts','#/certs','#/specials','#/visitors'].includes(hash))));
     }
     for (const [unit, label] of workspace.modules) {
-      const entry = makeLink(label, `${workspace.file}#indicator/${unit}/object/0`, hash =>
+      const entry = makeLink(group === 2 && unit === 1 ? '原人员资质和档案管理' : label, `${workspace.file}#indicator/${unit}/object/0`, hash =>
         activeGroup === group && Number(hash.match(/^#indicator\/(\d+)/)?.[1] ?? 0) === unit);
       submenu.append(entry.link);
       items.push(entry);

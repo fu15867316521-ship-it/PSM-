@@ -1,0 +1,17 @@
+.training-integrated #app { grid-template-columns: var(--preview-rail) minmax(0, 1fr); }
+.training-rail { position: sticky; top: 64px; height: calc(100vh - 64px); }
+.training-content { min-width: 0; }
+#training-tools { margin: 18px 20px 0; gap: 8px; flex-wrap: wrap; }
+#training-tools:not([hidden]) { display: flex; }
+.training-materials { max-width: 1100px; }
+.training-upload-message { margin: 10px 0; }
+.training-material-list { padding-left: 20px; }
+.training-material-list li { margin: 12px 0; overflow-wrap: anywhere; }
+.training-material-list button { margin-left: 8px; }
+.training-integrated.public .training-rail,
+.training-integrated.public #training-tools { display: none; }
+.training-integrated.public .training-content { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  .training-integrated #app { grid-template-columns: minmax(0, 1fr); }
+  .training-rail { position: static; height: auto; max-height: 40vh; }
+}

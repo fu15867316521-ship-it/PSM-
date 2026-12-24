@@ -1,44 +1,4 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0b3a67">
-<title>安全教育培训工作台</title>
-<link rel="stylesheet" href="assets/css/app.css">
-</head>
-<body>
-<div id="app">
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo" id="brandLogo">安</div>
-      <div class="brand-txt">
-        <div class="brand-title" id="brandTitle">安全教育培训工作台</div>
-        <div class="brand-sub" id="brandSub">GB 45673—2025 第 5.4 条 · 安全教育、培训和能力建设</div>
-      </div>
-    </div>
-    <div class="topbar-right">
-      <a class="btn ghost sm psm-return" href="../index.html">返回 PSM 工作台</a>
-      <a class="btn ghost sm psm-return" href="../index.html#tab/2">原培训看板与历史资料</a>
-      <span class="sync-dot" id="syncDot" title="数据状态">本地</span>
-      <span class="user-tag" id="userTag">未登录</span>
-      <button class="btn ghost sm" id="btnLogin">切换演示身份</button>
-    </div>
-  </header>
-
-  <aside class="sidebar" id="sidebar"></aside>
-
-  <main class="main" id="main"></main>
-</div>
-
-<div class="modal-mask" id="modalMask"><div class="modal" id="modal"></div></div>
-<div class="toast-wrap" id="toastWrap"></div>
-
-<script src="vendor/qrcode.js"></script>
-<script src="assets/js/schema.js"></script>
-<script src="assets/js/store.js"></script>
-<script src="assets/js/ui.js"></script>
-<script src="assets/js/views.js"></script>
-<script src="assets/js/app.js"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>安全教育和培训</title>
+<script>location.replace("../training.html" + location.search + location.hash);</script>
+<a href="../training.html">进入安全教育和培训</a></html>

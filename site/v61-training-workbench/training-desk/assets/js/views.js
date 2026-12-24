@@ -1358,7 +1358,7 @@
     var lg = document.getElementById('brandLogo');
     if (lg) lg.textContent = s.company.logo || '安';
     var t = document.getElementById('brandTitle');
-    if (t) t.textContent = s.company.short ? s.company.short + ' · 安全教育培训工作台' : '安全教育培训工作台';
+    if (t) t.textContent = s.company.short ? s.company.short + ' · 安全教育和培训' : '安全教育和培训';
   }
   function applySync() {
     var d = document.getElementById('syncDot');
