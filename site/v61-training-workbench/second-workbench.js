@@ -70,6 +70,17 @@
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function render(){
+    const embedded = !location.hash;
+    mode.closest('label').hidden = embedded;
+    board.classList.toggle('risk-info-board', embedded);
+    if (embedded) {
+      title.textContent = '认识风险管理风险看板';
+      document.title = title.textContent + ' · 认识风险理解风险管理';
+      if (!board.querySelector('.risk-info-frame')) {
+        board.innerHTML = '<iframe class="risk-info-frame" src="safety-info/index.html" title="安全生产信息管理平台"></iframe>';
+      }
+      return;
+    }
     const active=Number(location.hash.match(/^#module\/([0-5])$/)?.[1]??-1);
     const isDemo=mode.value==='demo';
     const {records,invalid}=isDemo?{records:examples,invalid:false}:localRecords();

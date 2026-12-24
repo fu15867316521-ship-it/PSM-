@@ -208,7 +208,7 @@
     [...section.querySelectorAll('[data-filter]')].find(b=>b.dataset.filter===next)?.focus({preventScroll:true});
   }
   function mount(){
-    if(board.querySelector('.psm-review')||!board.firstElementChild)return;
+    if(board.classList.contains('risk-info-board')||board.querySelector('.psm-review')||!board.firstElementChild)return;
     const index=active();
     if(index<0&&(location.hash||hideDirectoryOnOverview))return;
     if(index!==current){current=index;selection='';}

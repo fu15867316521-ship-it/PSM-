@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安全生产信息管理平台</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --navy:#0B2E4F;--navy2:#0F3A60;--blue:#1E6FD9;--orange:#F5821F;
+  --bg:#F2F5F9;--line:#E3E9F0;--text:#1B2A3A;--muted:#6B7F94;
+  --green:#1FA971;--red:#D93A3A;--yellow:#E8A317;
+}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:"Microsoft YaHei","PingFang SC",-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg);color:var(--text);font-size:13px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ---------- 侧边导航 ---------- */
+.side{width:212px;flex:0 0 212px;background:linear-gradient(180deg,#0B2E4F 0%,#08223C 100%);
+  display:flex;flex-direction:column;color:#C9DCEB}
+.logo{padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.09)}
+.logo .l1{font-size:15px;font-weight:700;color:#fff;letter-spacing:.5px}
+.logo .l2{font-size:11px;color:#7FA6C6;margin-top:5px;letter-spacing:2px}
+.nav{flex:1;overflow:auto;padding:8px 0}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#B9D0E4;
+  text-decoration:none;font-size:13.5px;border-left:3px solid transparent;transition:.15s}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.active{background:rgba(30,111,217,.28);border-left-color:var(--orange);color:#fff;font-weight:600}
+.nav a .ico{width:16px;text-align:center;opacity:.85}
+.nav a .cnt{margin-left:auto;background:var(--red);color:#fff;border-radius:9px;
+  padding:0 6px;font-size:11px;line-height:16px;min-width:16px;text-align:center}
+.side-foot{padding:12px 16px;font-size:11px;color:#5C7E9C;border-top:1px solid rgba(255,255,255,.07);line-height:1.6}
+
+/* ---------- 主区 ---------- */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.top{height:56px;flex:0 0 56px;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:12px}
+.crumb{font-size:15px;font-weight:600;color:#17324D}
+.crumb small{font-weight:400;color:var(--muted);margin-left:8px;font-size:12px}
+.top-r{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#4A6480}
+.top-r select{padding:5px 8px;border:1px solid #D5DEE8;border-radius:6px;font-size:12.5px;background:#fff}
+.bktip{display:none;align-items:center;gap:5px;color:#C46A10;background:#FFF4E6;
+  border:1px solid #FBE0C0;padding:3px 9px;border-radius:12px;cursor:pointer;font-size:12px}
+.bktip.on{display:inline-flex}
+.content{flex:1;overflow:auto;padding:16px 20px 44px}
+
+/* ---------- 通用 ---------- */
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:13px 14px 12px;
+  position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(16,40,70,.04)}
+.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+.kpi.o::before{background:var(--orange)} .kpi.g::before{background:var(--green)}
+.kpi.r::before{background:var(--red)} .kpi.y::before{background:var(--yellow)}
+.kpi .l{font-size:12px;color:var(--muted);margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:25px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
+.kpi .v small{font-size:13px;font-weight:400;color:var(--muted);margin-left:2px}
+.kpi .s{font-size:11.5px;color:#8A9CAD;margin-top:5px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px 16px;
+  margin-bottom:14px;box-shadow:0 1px 2px rgba(16,40,70,.04)}
+.sec h3{margin:0 0 12px;font-size:14.5px;display:flex;align-items:center;gap:8px;font-weight:600}
+.sec h3::before{content:'';width:4px;height:14px;background:var(--orange);border-radius:2px;display:inline-block}
+.sec h3 .r{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:1400px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1100px){.grid2,.grid3{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
+
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{background:#EEF4FA;color:#33506B;font-weight:600;text-align:left;padding:8px 10px;
+  border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1}
+table.t td{padding:8px 10px;border-bottom:1px solid #F0F3F7;vertical-align:middle}
+table.t tr:hover td{background:#FAFCFF}
+table.t td.num,table.t th.num{text-align:right}
+.tb-wrap{max-height:520px;overflow:auto;border:1px solid #EDF1F6;border-radius:6px}
+.empty{padding:26px;text-align:center;color:#9AABB9;font-size:12.5px}
+
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;line-height:18px;white-space:nowrap}
+.tag.g{background:#E4F6EE;color:#15855A}.tag.o{background:#FFF1E2;color:#C0640B}
+.tag.r{background:#FDECEC;color:#BF2C2C}.tag.b{background:#E8F1FD;color:#1B5FBF}
+.tag.n{background:#EEF1F5;color:#5A6E82}.tag.y{background:#FEF6E0;color:#9C6E05}
+
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:6px;border:1px solid #D5DEE8;
+  background:#fff;color:#28527A;cursor:pointer;font-size:12.5px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#9DB6CE;background:#F7FAFD}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#1A63C4}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.orange:hover{background:#DE7412}
+.btn.ghost{background:#F5F8FB}
+.btn.danger{color:#BF2C2C;border-color:#F0C8C8;background:#FFF6F6}
+.btn.sm{padding:3px 9px;font-size:12px;border-radius:5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .sp{flex:1}
+a.lnk{color:var(--blue);cursor:pointer;text-decoration:none}
+a.lnk:hover{text-decoration:underline}
+
+/* 待办 */
+.todo{display:flex;gap:10px;flex-wrap:wrap}
+.todo .it{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;
+  display:flex;align-items:center;gap:9px;cursor:pointer;min-width:158px;transition:.15s}
+.todo .it:hover{border-color:#B7CCE2;box-shadow:0 2px 8px rgba(16,40,70,.07)}
+.todo .it .n{font-size:19px;font-weight:700;color:#17324D}
+.todo .it .t{font-size:12px;color:var(--muted);line-height:1.3}
+.todo .it .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.todo .it.zero .n{color:#B9C6D2}
+
+/* 图表 */
+.bar-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:12px}
+.bar-row .bl{width:112px;flex:0 0 112px;color:#3C5A78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .bar{flex:1;height:13px;background:#EDF2F8;border-radius:7px;overflow:hidden}
+.bar-row .bar i{display:block;height:100%;border-radius:7px;transition:width .4s}
+.bar-row .bv{width:44px;text-align:right;color:#4A6480;font-variant-numeric:tabular-nums}
+.donut-box{display:flex;justify-content:space-around;align-items:center;padding:4px 0 2px}
+.donut-box .d{text-align:center}
+.donut-box .d .cb{font-size:12px;color:var(--muted);margin-top:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#4A6480;margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+/* 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(10,25,40,.46);display:flex;align-items:center;
+  justify-content:center;z-index:200;padding:20px}
+.modal{background:#fff;border-radius:10px;width:min(760px,94vw);max-height:90vh;display:flex;flex-direction:column;
+  box-shadow:0 12px 44px rgba(8,24,42,.28)}
+.modal .mh{padding:15px 20px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;
+  display:flex;align-items:center;gap:8px}
+.modal .mh .x{margin-left:auto;cursor:pointer;color:#9AABB9;font-size:20px;line-height:1;padding:0 4px}
+.modal .mb{padding:16px 20px;overflow:auto;flex:1}
+.modal .mf{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px;background:#FBFCFE}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:#3C5A78;margin-bottom:5px;font-weight:500}
+.field label em{color:var(--red);font-style:normal}
+.field input,.field select,.field textarea{width:100%;padding:7px 9px;border:1px solid #D5DEE8;
+  border-radius:6px;font-size:13px;font-family:inherit;color:var(--text);background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(30,111,217,.1)}
+.field .hint{font-size:11.5px;color:#93A5B4;margin-top:4px;line-height:1.5}
+.field.inline{display:flex;gap:10px}
+.field.inline>div{flex:1}
+.cb{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;color:#3C5A78}
+.cb input{width:auto}
+.duty-row{border-bottom:1px dashed #EDF1F6;padding:7px 0}
+.duty-row .grp{color:#C0640B;font-size:11.5px;margin-right:3px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* 时间线 */
+.tl{border-left:2px solid #E3EAF2;padding-left:14px;margin-left:4px}
+.tl .n{position:relative;padding-bottom:12px;font-size:12.5px}
+.tl .n::before{content:'';position:absolute;left:-20px;top:4px;width:8px;height:8px;border-radius:50%;
+  background:#fff;border:2px solid var(--blue)}
+.tl .n.ok::before{background:var(--green);border-color:var(--green)}
+.tl .n .tm{color:#93A5B4;font-size:11.5px;margin-left:6px}
+
+/* toast */
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%) translateY(-16px);
+  background:#17324D;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:400;box-shadow:0 6px 22px rgba(8,24,42,.3)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.tips{background:#F0F6FD;border:1px solid #D6E6F7;border-radius:8px;padding:10px 13px;font-size:12px;
+  color:#28527A;line-height:1.7;margin-bottom:12px}
+.tips b{color:#17324D}
+.stat-line{display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;color:#4A6480;margin-bottom:10px}
+.stat-line b{color:#17324D;font-size:15px;margin-right:2px}
+.mono{font-variant-numeric:tabular-nums}
+
+@media print{
+  body{background:#fff}
+  .side,.top,.toolbar,.no-print,.toast{display:none!important}
+  .content{overflow:visible;padding:0}
+  .app{display:block;height:auto}
+  .main{overflow:visible}
+  .sec{page-break-inside:avoid;box-shadow:none}
+  .print-title{display:block!important}
+  table.t th{background:#EFF3F7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.print-title{display:none;text-align:center;margin:0 0 16px}
+.print-title h1{font-size:19px;margin:0 0 8px;letter-spacing:1px}
+.print-title .sub{font-size:12px;color:#666}
+</style>
+<style>
+.tree{font-size:12.5px}
+.tree .g{display:flex;justify-content:space-between;padding:7px 9px;border-radius:5px;cursor:pointer;color:#28527A}
+.tree .g:hover{background:#F2F7FC}
+.tree .g.on{background:#E8F1FD;color:#1B5FBF;font-weight:600}
+.tree .s{padding:5px 9px 5px 24px;cursor:pointer;color:#4A6480;border-radius:5px;display:flex;justify-content:space-between}
+.tree .s:hover{background:#F7FAFD}
+.tree .s.on{color:#C0640B;font-weight:600}
+.tree .n{color:#9AABB9;font-size:11px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px}
+.ecard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;transition:.15s}
+.ecard:hover{border-color:#B7CCE2;box-shadow:0 3px 12px rgba(16,40,70,.08)}
+.ecard .t{font-weight:600;color:#17324D;font-size:13.5px;margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.ecard .m{font-size:11.5px;color:#7A8FA3;line-height:1.9}
+.split{display:flex;gap:14px;align-items:flex-start}
+.sidebox{width:224px;flex:0 0 224px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
+.mainbox{flex:1;min-width:0}
+.pv{width:100%;height:580px;border:1px solid var(--line);border-radius:6px;background:#F7F9FC}
+.att{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #EDF1F6;font-size:12.5px}
+.att .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{font-size:11.5px;color:#8A9CAD}
+table.t td.mono{white-space:nowrap}
+.kv{display:grid;grid-template-columns:92px 1fr 92px 1fr;gap:7px 10px;font-size:12.5px}
+.kv .k{color:#7A8FA3}
+.kv .v{color:#17324D;word-break:break-all}
+@media(max-width:1100px){.split{display:block}.sidebox{width:auto;margin-bottom:12px}}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">
+      <div class="l1">安全生产信息</div>
+      <div class="l2">全流程管理平台</div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      数据存储：本机浏览器<br>运行方式：离线 · 单文件
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="crumb" id="crumb">首页看板</div>
+      <div class="top-r">
+        <span class="bktip" id="bkTip" data-act="gotoBackup">● 已超过 7 天未备份</span>
+        <span id="rootDirTip" class="mini" style="margin-right:10px"></span>
+        <span id="companyName" style="color:#17324D;font-weight:600"></span>
+      </div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* ============================================================
+ * 安全生产信息管理平台 · 单文件离线版
+ * 分类：化学品危险性 / 工艺技术 / 设备设施 / 其他
+ * ============================================================ */
+var LS_KEY = 'SRM_INFO_V1';
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function pad2(n){ return String(n).padStart(2, '0'); }
+function pad3(n){ return String(n).padStart(3, '0'); }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function num(v){ var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function toast(m){ var t = $('#toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2400); }
+function daysBetween(a, b){ return Math.round((new Date(b) - new Date(a)) / 86400000); }
+function fmtSize(b){ return b > 1048576 ? (b/1048576).toFixed(1)+'MB' : Math.max(1, Math.round(b/1024)) + 'KB'; }
+
+var CATS = ['化学品危险性', '工艺技术', '设备设施', '其他'];
+var PFX = { '化学品危险性':'HXP', '工艺技术':'GY', '设备设施':'SB', '其他':'QT' };
+var MEDIUMS = ['电子', '纸质', '电子+纸质'];
+var UPDATE_REASONS = ['法律法规标准变化', '工艺/设备变更（MOC）', '事故后整改', '复审到期', '持有人/存放地点变更'];
+var STATUSES = ['有效', '待更新', '历史版本', '缺失'];
+
+var S = { route: 'dash', entryId: null, spotId: null, cat: 'ALL', sub: 'ALL', kw: '', unit: 'ALL', medium: 'ALL', status: 'ALL', view: 'table' };
+var DB = null;
+
+/* ---------- 存储 ---------- */
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
+  catch(e){ alert('本地存储写入失败（浏览器容量约 5MB 已满）。\n请到「数据管理」导出备份，并清理较大的内嵌附件（改为登记本地路径）。'); }
+}
+function normalize(d){
+  d.meta = d.meta || {};
+  if (!d.meta.rootDir) d.meta.rootDir = 'D:\\安全信息库';
+  ['entries','files','vers','loans','base','spots','assess'].forEach(function(k){ if (!Array.isArray(d[k])) d[k] = []; });
+  if (!d.cats) d.cats = JSON.parse(JSON.stringify(DEFAULT_CATS));
+  CATS.forEach(function(c){ if (!d.cats[c]) d.cats[c] = []; });
+  return d;
+}
+function load(){
+  try { var s = localStorage.getItem(LS_KEY); if (s) return normalize(JSON.parse(s)); } catch(e){ console.warn(e); }
+  return demoDB();
+}
+function emptyDB(){
+  return { meta: { version: 1, company: '', rootDir: 'D:\\安全信息库', lastBackup: '', createdAt: todayStr() },
+    cats: JSON.parse(JSON.stringify(DEFAULT_CATS)),
+    entries: [], files: [], vers: [], loans: [], base: [], spots: [], assess: [] };
+}
+
+var DEFAULT_CATS = {
+  '化学品危险性': ['化学品普查表', '危险化学品档案', 'SDS 安全技术说明书', '化学品反应矩阵'],
+  '工艺技术': ['工艺流程图 PFD', '管道及仪表流程图 PID', '工艺说明/操作规程', '工艺参数一览表', '物料平衡表', '反应风险评估报告', 'HAZOP 分析报告'],
+  '设备设施': ['设备数据表', '泄放系统设计基础与计算说明书', '安全阀计算书', '管道数据表', '爆炸危险区域划分图', '联锁逻辑图/因果图', '仪表数据（元件/执行机构台账）', '电气数据（单线图/电机台账）', '地下公用工程和工艺管道布置图', '消防及气体报警布置图'],
+  '其他': ['同行业同类企业事故案例', '平面布置图', '周边环境信息', '法规标准清单']
+};
+
+/* ---------- 应建清单基线（可一键载入，可增删改） ---------- */
+function baselineSeed(){
+  var a = [];
+  a.push(['化学品危险性', '化学品普查表', '全公司', 1]);
+  a.push(['化学品危险性', '危险化学品档案', '全公司', 8]);
+  a.push(['化学品危险性', 'SDS 安全技术说明书', '全公司', 8]);
+  a.push(['化学品危险性', '化学品反应矩阵', '全公司', 1]);
+  a.push(['工艺技术', '工艺流程图 PFD', '常压装置', 1]);
+  a.push(['工艺技术', '管道及仪表流程图 PID', '常压装置', 1]);
+  a.push(['工艺技术', '工艺说明/操作规程', '常压装置', 1]);
+  a.push(['工艺技术', '工艺参数一览表', '常压装置', 1]);
+  a.push(['工艺技术', '物料平衡表', '常压装置', 1]);
+  a.push(['工艺技术', '反应风险评估报告', '常压装置', 1]);
+  a.push(['工艺技术', 'HAZOP 分析报告', '常压装置', 1]);
+  a.push(['设备设施', '设备数据表', '常压装置', 1]);
+  a.push(['设备设施', '泄放系统设计基础与计算说明书', '常压装置', 1]);
+  a.push(['设备设施', '安全阀计算书', '常压装置', 1]);
+  a.push(['设备设施', '管道数据表', '常压装置', 1]);
+  a.push(['设备设施', '爆炸危险区域划分图', '常压装置', 1]);
+  a.push(['设备设施', '联锁逻辑图/因果图', '常压装置', 1]);
+  a.push(['设备设施', '仪表数据（元件/执行机构台账）', '常压装置', 1]);
+  a.push(['设备设施', '电气数据（单线图/电机台账）', '常压装置', 1]);
+  a.push(['设备设施', '地下公用工程和工艺管道布置图', '全公司', 1]);
+  a.push(['设备设施', '消防及气体报警布置图', '全公司', 1]);
+  a.push(['其他', '同行业同类企业事故案例', '全公司', 1]);
+  a.push(['其他', '平面布置图', '全公司', 1]);
+  a.push(['其他', '周边环境信息', '全公司', 1]);
+  a.push(['其他', '法规标准清单', '全公司', 1]);
+  return a.map(function(r, i){
+    return { id: 'bs_' + (i + 1), cat1: r[0], cat2: r[1], name: r[1], unit: r[2], qty: r[3], req: true };
+  });
+}
+
+/* ---------- 演示数据 ---------- */
+function demoDB(){
+  var d = emptyDB();
+  d.meta.company = '（示例）××化工有限公司';
+  d.base = baselineSeed();
+  d.base.forEach(function(b){ if (b.cat1 === '化学品危险性') b.qty = 1; });
+  var E = function(o){
+    var e = Object.assign({ id: uid('en_'), ver: 'V1.0', status: '有效', secret: '内部', cycle: '',
+      summary: '', keywords: '', createdAt: todayStr(), upDate: todayStr() }, o);
+    d.entries.push(e); return e;
+  };
+  var e1 = E({ code:'HXP-03-001', name:'甲醇 SDS 安全技术说明书', cat1:'化学品危险性', cat2:'SDS 安全技术说明书',
+    unit:'全公司', dept:'安全环保部', owner:'李××', place:'安全部资料柜 3 号', medium:'电子',
+    effDate:'2025-03-01', upDate:'2026-03-10', baseId:'bs_3', summary:'甲醇理化性质、危害、急救与应急处置', keywords:'甲醇 SDS 危险化学品' });
+  var e2 = E({ code:'HXP-02-001', name:'甲醇危险化学品档案', cat1:'化学品危险性', cat2:'危险化学品档案',
+    unit:'全公司', dept:'安全环保部', owner:'李××', place:'安全部资料柜 3 号', medium:'电子+纸质',
+    effDate:'2025-03-01', upDate:'2026-03-10', baseId:'bs_2', summary:'一书一签、储存与使用情况', keywords:'甲醇 档案 一书一签' });
+  var e3 = E({ code:'GY-02-001', name:'常压装置管道及仪表流程图 PID', cat1:'工艺技术', cat2:'管道及仪表流程图 PID',
+    unit:'常压装置', dept:'生产技术部', owner:'王××', place:'技术部档案室 A-2 柜', medium:'纸质',
+    effDate:'2024-06-01', upDate:'2025-11-20', baseId:'bs_6', summary:'常压装置全套 PID（含联锁标识）', keywords:'PID 常压 流程图' });
+  var e4 = E({ code:'GY-06-001', name:'常压装置 HAZOP 分析报告', cat1:'工艺技术', cat2:'HAZOP 分析报告',
+    unit:'常压装置', dept:'生产技术部', owner:'王××', place:'技术部档案室 A-3 柜', medium:'电子',
+    effDate:'2025-09-15', upDate:'2025-09-15', baseId:'bs_11', summary:'2025 年 HAZOP 复审报告及建议措施', keywords:'HAZOP 分析 建议措施' });
+  var e5 = E({ code:'SB-01-001', name:'常压装置设备数据表（塔类/容器类）', cat1:'设备设施', cat2:'设备数据表',
+    unit:'常压装置', dept:'设备管理部', owner:'孙××', place:'设备部资料室 B-1 柜', medium:'电子+纸质',
+    effDate:'2024-05-01', upDate:'2026-02-18', baseId:'bs_12', summary:'操作条件、设计条件、材质、规格型号', keywords:'设备数据表 塔 容器' });
+  var e6 = E({ code:'QT-01-001', name:'同行业常压装置典型事故案例汇编', cat1:'其他', cat2:'同行业同类企业事故案例',
+    unit:'全公司', dept:'安全环保部', owner:'李××', place:'安全部资料柜 3 号', medium:'电子',
+    effDate:'2026-01-05', upDate:'2026-01-05', baseId:'bs_22', summary:'近 5 年同行业典型事故 12 例', keywords:'事故案例 汇编' });
+  d.files.push({ id: uid('fl_'), entryId: e2.id, name: '甲醇一书一签（扫描件）.pdf', size: 0, path: '化学品\\档案\\甲醇一书一签.pdf', embedded: false, upDate: todayStr() });
+  d.files.push({ id: uid('fl_'), entryId: e5.id, name: '常压装置设备数据表.xlsx', size: 0, path: '设备\\数据表\\常压装置设备数据表.xlsx', embedded: false, upDate: todayStr() });
+  d.loans.push({ id: uid('ln_'), entryId: e3.id, borrower: '赵××', dept: '一车间', date: '2026-12-10', ret: '', note: 'HAZOP 复核借用' });
+  d.vers.push({ id: uid('vs_'), entryId: e5.id, ver: 'V1.0', reason: '首次建档', by: '孙××', date: '2024-05-01', note: '' });
+  var sp = { id: uid('sp_'), batch: '2026-H2-01', date: '2026-11-15', items: [] };
+  sp.items.push({ entryId: e1.id, result: '相符', issue: '', req: '', deadline: '', done: true, recheck: '资料齐全' });
+  sp.items.push({ entryId: e3.id, result: '不符', issue: '纸质 PID 未更新至最新版次，柜内仍存 2019 版', req: '更新纸质版并回收旧版', deadline: '2026-12-31', done: false, recheck: '' });
+  sp.items.push({ entryId: e4.id, result: '相符', issue: '', req: '', deadline: '', done: true, recheck: '' });
+  d.spots.push(sp);
+  return d;
+}
+
+/* ---------- 派生 ---------- */
+function entries(){ return DB.entries; }
+function entryById(id){ return DB.entries.find(function(e){ return e.id === id; }); }
+function filesOf(id){ return DB.files.filter(function(f){ return f.entryId === id; }); }
+function nextCode(cat1, cat2){
+  var idx = (DB.cats[cat1] || []).indexOf(cat2) + 1;
+  if (idx <= 0) idx = 99;
+  var n = DB.entries.filter(function(e){ return e.cat1 === cat1 && e.cat2 === cat2; }).length + 1;
+  return PFX[cat1] + '-' + pad2(idx) + '-' + pad3(n);
+}
+function statusTag(st){
+  var m = { '有效':'g', '待更新':'o', '历史版本':'n', '缺失':'r' };
+  return '<span class="tag ' + (m[st] || 'n') + '">' + esc(st) + '</span>';
+}
+function mediumTag(e){
+  if (e.medium === '纸质') return '<span class="tag o">纸质版｜责任人：' + esc(e.owner || '—') + '</span>';
+  if (e.medium === '电子+纸质') return '<span class="tag b">电子版</span> <span class="tag o">纸质版｜' + esc(e.owner || '—') + '</span>';
+  return '<span class="tag b">电子版</span>';
+}
+function baseStats(){
+  var total = 0, built = 0, miss = 0;
+  DB.base.forEach(function(b){
+    total += (b.qty || 1);
+    var c = DB.entries.filter(function(e){ return e.baseId === b.id && e.status !== '缺失'; }).length;
+    built += Math.min(c, b.qty || 1);
+  });
+  miss = Math.max(0, total - built);
+  return { total: total, built: built, miss: miss, rate: total ? Math.round(built / total * 100) : 0 };
+}
+function elecRate(){
+  var t = DB.entries.filter(function(e){ return e.status !== '缺失'; });
+  if (!t.length) return 0;
+  var n = t.filter(function(e){ return e.medium !== '纸质'; }).length;
+  return Math.round(n / t.length * 100);
+}
+function paperCount(){ return DB.entries.filter(function(e){ return e.medium !== '电子' && e.status !== '缺失'; }).length; }
+function periodNow(){ var d = new Date(); return d.getFullYear() + '-H' + (d.getMonth() < 6 ? 1 : 2); }
+function latestAssess(){ var a = DB.assess.slice().sort(function(x, y){ return (y.period || '').localeCompare(x.period || ''); }); return a[0] || null; }
+function monthsSince(dt){
+  if (!dt) return 999;
+  var d = new Date(dt); if (isNaN(d)) return 999;
+  var n = new Date();
+  return (n.getFullYear() - d.getFullYear()) * 12 + (n.getMonth() - d.getMonth());
+}
+function spotRate(sp){
+  if (!sp || !sp.items.length) return 0;
+  var ok = sp.items.filter(function(i){ return i.result === '相符'; }).length;
+  return Math.round(ok / sp.items.length * 100);
+}
+function todoCounts(){
+  var c = {};
+  c.miss = baseStats().miss;
+  c.update = DB.entries.filter(function(e){ return e.status === '待更新'; }).length;
+  c.loan = DB.loans.filter(function(l){ return !l.ret; }).length;
+  c.spot = 0;
+  DB.spots.forEach(function(sp){ sp.items.forEach(function(i){ if (!i.done && i.result !== '相符') c.spot++; }); });
+  c.needspot = DB.spots.some(function(sp){ return sp.batch.indexOf(periodNow()) === 0; }) ? 0 : 1;
+  return c;
+}
+
+/* ---------- 弹窗 / 表单（与责任制平台同一套交互） ---------- */
+var modalOnOk = null;
+function openModal(title, bodyHTML, onOk, okText){
+  closeModal();
+  var mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.innerHTML = '<div class="modal"><div class="mh">' + esc(title) +
+    '<span class="x" data-close>×</span></div><div class="mb">' + bodyHTML + '</div>' +
+    '<div class="mf"><button class="btn ghost" data-close>取消</button>' +
+    '<button class="btn primary" data-ok>' + esc(okText || '保存') + '</button></div></div>';
+  document.body.appendChild(mask);
+  modalOnOk = onOk || null;
+  mask.addEventListener('click', function(e){
+    if (e.target.hasAttribute('data-close') || e.target === mask) closeModal();
+    if (e.target.hasAttribute('data-ok')) { if (modalOnOk && modalOnOk(mask) === false) return; closeModal(); }
+  });
+  var f = mask.querySelector('input,select,textarea'); if (f) setTimeout(function(){ f.focus(); }, 60);
+  return mask;
+}
+function closeModal(){ var m = $('.modal-mask'); if (m) m.remove(); modalOnOk = null; }
+function fv(mask, k){ var e = mask.querySelector('[name="' + k + '"]'); if (!e) return ''; return String(e.value || '').trim(); }
+function fieldHTML(f){
+  var v = (f.value == null ? '' : f.value), inp = '';
+  if (f.type === 'select') {
+    inp = '<select name="' + f.k + '">' + (f.options || []).map(function(o){
+      var ov = (o.v !== undefined ? o.v : o), ot = (o.t !== undefined ? o.t : o);
+      return '<option value="' + esc(ov) + '"' + (String(ov) === String(v) ? ' selected' : '') + '>' + esc(ot) + '</option>';
+    }).join('') + '</select>';
+  } else if (f.type === 'textarea') {
+    inp = '<textarea name="' + f.k + '" rows="' + (f.rows || 3) + '">' + esc(v) + '</textarea>';
+  } else {
+    inp = '<input type="' + (f.type || 'text') + '" name="' + f.k + '" value="' + esc(v) + '"' +
+      (f.step ? ' step="' + f.step + '"' : '') + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + '>';
+  }
+  return '<div class="field"><label>' + esc(f.label) + (f.req ? ' <em>*</em>' : '') + '</label>' + inp +
+    (f.hint ? '<div class="hint">' + f.hint + '</div>' : '') + '</div>';
+}
+function formHTML(fields){
+  var out = '', buf = [];
+  fields.forEach(function(f){
+    if (f.full) { if (buf.length) { out += '<div class="frow2">' + buf.join('') + '</div>'; buf = []; } out += fieldHTML(f); return; }
+    buf.push(fieldHTML(f));
+  });
+  if (buf.length) out += '<div class="frow2">' + buf.join('') + '</div>';
+  return out;
+}
+function pickFile(cb, accept){
+  var i = document.createElement('input'); i.type = 'file';
+  if (accept) i.accept = accept;
+  i.onchange = function(){
+    var f = i.files[0]; if (!f) return;
+    if (f.size > 600 * 1024) {
+      if (!confirm('文件 ' + fmtSize(f.size) + ' 超过 600KB 内嵌上限。\n\n「确定」= 仅登记本地路径（可在条目里填相对路径）；「取消」= 返回重新选择更小的文件。')) {
+        return;
+      }
+      cb({ name: f.name, size: f.size, data: '' }); return;
+    }
+    var r = new FileReader();
+    r.onload = function(){ cb({ name: f.name, size: f.size, data: String(r.result || '') }); };
+    r.readAsDataURL(f);
+  };
+  i.click();
+}
+function copyText(txt){
+  var ok = false;
+  try {
+    var ta = document.createElement('textarea'); ta.value = txt;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    ok = document.execCommand('copy'); document.body.removeChild(ta);
+  } catch(e){ ok = false; }
+  if (ok) toast('路径已复制，可粘贴到资源管理器地址栏');
+  else { prompt('请手动复制以下路径：', txt); }
+}
+
+/* ---------- 导航 ---------- */
+var NAV = [
+  ['dash', '首页看板', '◱', ''],
+  ['index', '信息索引库', '▤', ''],
+  ['base', '应建清单', '☰', 'miss'],
+  ['paper', '纸质件与借阅', '▥', ''],
+  ['spot', '抽查与考核', '⌾', 'spot'],
+  ['report', '目录清单输出', '⎙', ''],
+  ['data', '数据管理', '⚙', '']
+];
+function renderShell(){
+  var c = todoCounts();
+  $('#nav').innerHTML = NAV.map(function(n){
+    var cnt = n[3] ? (c[n[3]] || 0) : 0;
+    return '<a href="#/' + n[0] + '" data-r="' + n[0] + '">' +
+      '<span class="ico">' + n[2] + '</span><span>' + n[1] + '</span>' +
+      (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</a>';
+  }).join('');
+  $('#companyName').textContent = DB.meta.company || '';
+  $('#rootDirTip').textContent = '资料根目录：' + (DB.meta.rootDir || '—');
+  var bk = $('#bkTip');
+  if (DB.meta.lastBackup) {
+    var dd = daysBetween(DB.meta.lastBackup, todayStr());
+    bk.classList.toggle('on', dd > 7);
+    bk.textContent = dd > 7 ? ('● 已 ' + dd + ' 天未备份，点此导出') : '';
+  } else { bk.classList.add('on'); bk.textContent = '● 尚未备份，点此导出'; }
+}
+function onHash(){
+  var h = (location.hash || '#/dash').replace(/^#\/?/, '').split('?')[0];
+  var p = h.split('/');
+  S.route = p[0] || 'dash';
+  if (S.route === 'index') S.entryId = p[1] || null;
+  else if (S.route !== 'index') S.entryId = null;
+  if (S.route === 'spot') S.spotId = p[1] || null;
+  else if (S.route !== 'spot') S.spotId = null;
+  render();
+}
+function go(h){ location.hash = h; }
+function render(){
+  renderShell();
+  $$('#nav a').forEach(function(a){ a.classList.toggle('active', a.dataset.r === S.route); });
+  var map = { dash: renderDash, index: renderIndex, base: renderBase, paper: renderPaper,
+    spot: renderSpot, report: renderReport, data: renderData };
+  var fn = map[S.route] || renderDash;
+  $('#view').innerHTML = fn();
+  var names = { dash:'首页看板', index:'信息索引库', base:'应建清单', paper:'纸质件与借阅',
+    spot:'抽查与考核', report:'目录清单输出', data:'数据管理' };
+  $('#crumb').innerHTML = esc(names[S.route] || '首页看板') +
+    '<small>安全生产信息 · 收集 / 识别 / 保管 / 更新 / 应用 / 考核</small>';
+}
+
+/* ---------- 图表 ---------- */
+function donut(pct, color, size){
+  size = size || 118;
+  var r = 42, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100">' +
+    '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="#EDF2F8" stroke-width="11"/>' +
+    '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="11" stroke-linecap="round"' +
+    ' stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '" transform="rotate(-90 50 50)"/>' +
+    '<text x="50" y="56" text-anchor="middle" font-size="21" font-weight="700" fill="#1B2A3A">' + pct + '%</text></svg>';
+}
+function pieChart(data){
+  var total = data.reduce(function(s, d){ return s + d.v; }, 0);
+  if (!total) return '<div class="empty">暂无数据</div>';
+  var cx = 70, cy = 70, R = 58, ang = -Math.PI / 2, paths = '';
+  data.forEach(function(d){
+    if (!d.v) return;
+    var a2 = ang + Math.PI * 2 * (d.v / total);
+    var x1 = cx + R * Math.cos(ang), y1 = cy + R * Math.sin(ang);
+    var x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+    var large = (a2 - ang) > Math.PI ? 1 : 0;
+    paths += '<path d="M' + cx + ',' + cy + ' L' + x1.toFixed(1) + ',' + y1.toFixed(1) +
+      ' A' + R + ',' + R + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' Z" fill="' + d.c + '"/>';
+    ang = a2;
+  });
+  var legend = data.map(function(d){
+    return '<span><i style="background:' + d.c + '"></i>' + esc(d.k) + ' <b class="mono">' + d.v + '</b></span>';
+  }).join('');
+  return '<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">' +
+    '<svg width="140" height="140" viewBox="0 0 140 140">' + paths + '<circle cx="70" cy="70" r="26" fill="#fff"/></svg>' +
+    '<div class="legend" style="flex-direction:column;align-items:flex-start;gap:7px;margin:0">' + legend + '</div></div>';
+}
+function lineChart(pts){
+  var w = 560, h = 190, pl = 34, pr = 14, pt = 16, pb = 26;
+  if (!pts.length) return '<div class="empty">暂无抽查批次</div>';
+  var iw = w - pl - pr, ih = h - pt - pb, max = 100;
+  var stepX = pts.length > 1 ? iw / (pts.length - 1) : 0;
+  var xy = function(i, v){ return [pts.length === 1 ? (pl + iw / 2) : (pl + i * stepX), pt + ih * (1 - v / max)]; };
+  var g = '';
+  [0, 25, 50, 75, 100].forEach(function(v){
+    var y = pt + ih * (1 - v / max);
+    g += '<line x1="' + pl + '" y1="' + y + '" x2="' + (w - pr) + '" y2="' + y + '" stroke="#EEF2F7"/>' +
+      '<text x="' + (pl - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10" fill="#9AABB9">' + v + '</text>';
+  });
+  var pl2 = pts.map(function(p, i){ var q = xy(i, p.v); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+  var dots = pts.map(function(p, i){
+    var q = xy(i, p.v);
+    return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3.5" fill="#fff" stroke="#1E6FD9" stroke-width="2"/>' +
+      '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] - 9).toFixed(1) + '" text-anchor="middle" font-size="10.5" fill="#28527A">' + p.v + '</text>' +
+      '<text x="' + q[0].toFixed(1) + '" y="' + (h - 7) + '" text-anchor="middle" font-size="10.5" fill="#8A9CAD">' + esc(p.k) + '</text>';
+  }).join('');
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto">' + g +
+    '<polyline points="' + pl2 + '" fill="none" stroke="#1E6FD9" stroke-width="2" stroke-linejoin="round"/>' + dots + '</svg>';
+}
+
+/* ---------- 首页 ---------- */
+function renderDash(){
+  var bs = baseStats(), er = elecRate(), pc = paperCount(), c = todoCounts();
+  var la = latestAssess();
+  var counts = {};
+  CATS.forEach(function(k){ counts[k] = DB.entries.filter(function(e){ return e.cat1 === k; }).length; });
+  function kpi(cls, label, val, unit, sub){
+    return '<div class="kpi ' + cls + '"><div class="l">' + label + '</div><div class="v">' + val +
+      (unit ? '<small>' + unit + '</small>' : '') + '</div><div class="s">' + sub + '</div></div>';
+  }
+  var kpis = '<div class="cards">' +
+    kpi('', '信息条目总数', DB.entries.length, '条',
+      '化学品 ' + counts['化学品危险性'] + ' · 工艺 ' + counts['工艺技术'] + ' · 设备 ' + counts['设备设施'] + ' · 其他 ' + counts['其他']) +
+    kpi(bs.rate >= 100 ? 'g' : 'o', '应建覆盖率', bs.rate, '%', bs.built + ' / ' + bs.total + ' 份已建') +
+    kpi(er >= 80 ? 'g' : 'y', '电子化率', er, '%', '含电子副本的条目占比') +
+    kpi('o', '纸质版条目', pc, '条', '列表标注「纸质版｜责任人」') +
+    kpi(bs.miss ? 'r' : 'g', '应建未建', bs.miss, '份', bs.miss ? '按应建清单核对补建' : '应建清单已齐备') +
+    kpi(la && la.total >= 90 ? 'g' : (la && la.total >= 70 ? 'y' : 'r'), '本期考核得分', la ? la.total : '—',
+      la ? '分' : '', la ? (la.period + ' · ' + la.level) : (periodNow() + ' 尚未考核')) +
+    '</div>';
+
+  var todos = '<div class="sec"><h3>待办事项<span class="r">点卡片直接进入处理</span></h3><div class="todo">' +
+    todoItem('应建未建条目', c.miss, '#/base') +
+    todoItem('标记待更新', c.update, '#/index') +
+    todoItem('纸质件借出未还', c.loan, '#/paper') +
+    todoItem('抽查待整改', c.spot, '#/spot') +
+    todoItem('本期待抽查', c.needspot, '#/spot') +
+    '</div></div>';
+
+  var c1 = '<div class="sec"><h3>四类信息构成</h3>' + pieChart([
+    { k: '化学品危险性', v: counts['化学品危险性'], c: '#D93A3A' },
+    { k: '工艺技术', v: counts['工艺技术'], c: '#1E6FD9' },
+    { k: '设备设施', v: counts['设备设施'], c: '#1FA971' },
+    { k: '其他', v: counts['其他'], c: '#E8A317' }
+  ]) + '</div>';
+
+  var units = {};
+  DB.entries.forEach(function(e){ units[e.unit] = (units[e.unit] || 0) + 1; });
+  var urows = Object.keys(units).map(function(k){ return { k: k, v: units[k] }; })
+    .sort(function(a, b){ return b.v - a.v; }).slice(0, 8);
+  var maxU = urows.length ? urows[0].v : 1;
+  var c2 = '<div class="sec"><h3>各装置/区域条目数</h3>' +
+    (urows.length ? urows.map(function(r){
+      return '<div class="bar-row"><span class="bl" title="' + esc(r.k) + '">' + esc(r.k) + '</span>' +
+        '<div class="bar"><i style="width:' + Math.round(r.v / maxU * 100) + '%;background:#1E6FD9"></i></div>' +
+        '<span class="bv mono">' + r.v + '</span></div>';
+    }).join('') : '<div class="empty">暂无条目</div>') + '</div>';
+
+  var m1 = DB.entries.filter(function(e){ return e.medium === '电子'; }).length;
+  var m2 = DB.entries.filter(function(e){ return e.medium === '纸质'; }).length;
+  var m3 = DB.entries.filter(function(e){ return e.medium === '电子+纸质'; }).length;
+  var c3 = '<div class="sec"><h3>介质构成</h3>' + pieChart([
+    { k: '电子版', v: m1, c: '#1E6FD9' }, { k: '纸质版', v: m2, c: '#F5821F' }, { k: '电子+纸质', v: m3, c: '#1FA971' }
+  ]) + '</div>';
+
+  var pts = DB.spots.slice().sort(function(a, b){ return (a.date || '').localeCompare(b.date || ''); }).slice(-6)
+    .map(function(sp){ return { k: (sp.date || '').slice(5), v: spotRate(sp) }; });
+  var c4 = '<div class="sec"><h3>抽查符合率趋势<span class="r">按批次</span></h3>' + lineChart(pts) + '</div>';
+
+  var missRows = [];
+  DB.base.forEach(function(b){
+    var cnt = DB.entries.filter(function(e){ return e.baseId === b.id && e.status !== '缺失'; }).length;
+    if (cnt < (b.qty || 1)) missRows.push({ cat1: b.cat1, name: b.name, unit: b.unit, gap: (b.qty || 1) - cnt });
+  });
+  var missHTML = missRows.length ? missRows.slice(0, 10).map(function(r){
+    return '<tr><td>' + esc(r.cat1) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.unit) + '</td>' +
+      '<td class="num"><span class="tag r">缺 ' + r.gap + ' 份</span></td></tr>';
+  }).join('') : '<tr><td colspan="4" class="empty">应建清单已全部建立</td></tr>';
+
+  var stale = DB.entries.filter(function(e){ return e.status !== '缺失' && monthsSince(e.upDate) >= 12; })
+    .sort(function(a, b){ return monthsSince(b.upDate) - monthsSince(a.upDate); }).slice(0, 8);
+  var staleHTML = stale.length ? stale.map(function(e){
+    return '<tr><td><a class="lnk" data-act="entryView" data-id="' + e.id + '">' + esc(e.name) + '</a></td>' +
+      '<td>' + esc(e.unit) + '</td><td>' + esc(e.owner) + '</td>' +
+      '<td class="num mono">' + esc(e.upDate || '—') + '</td>' +
+      '<td><span class="tag o">' + monthsSince(e.upDate) + ' 个月未更新</span></td></tr>';
+  }).join('') : '<tr><td colspan="5" class="empty">近 12 个月均有更新</td></tr>';
+
+  var bottom = '<div class="grid2">' +
+    '<div class="sec"><h3>应建未建清单<span class="r">共 ' + missRows.length + ' 项</span></h3>' +
+      '<div class="tb-wrap"><table class="t"><thead><tr><th>类别</th><th>信息名称</th><th>装置/区域</th><th class="num">缺口</th></tr></thead><tbody>' +
+      missHTML + '</tbody></table></div>' +
+      '<div style="margin-top:10px"><a class="btn sm ghost" href="#/base">进入应建清单</a></div></div>' +
+    '<div class="sec"><h3>长期未更新条目<span class="r">超过 12 个月</span></h3>' +
+      '<div class="tb-wrap"><table class="t"><thead><tr><th>信息名称</th><th>装置</th><th>责任人</th><th class="num">最近更新</th><th>状态</th></tr></thead><tbody>' +
+      staleHTML + '</tbody></table></div></div>' +
+    '</div>';
+
+  return kpis + todos + '<div class="grid2">' + c1 + c2 + '</div>' +
+    '<div class="grid2">' + c3 + c4 + '</div>' + bottom;
+}
+function todoItem(t, n, href){
+  return '<a class="it' + (n ? '' : ' zero') + '" href="' + href + '" style="text-decoration:none;color:inherit">' +
+    '<span class="dot" style="background:' + (n ? '#F5821F' : '#C9D6E2') + '"></span>' +
+    '<span><span class="n">' + n + '</span><br><span class="t">' + esc(t) + '</span></span></a>';
+}
+
+/* ============================================================
+ * 视图：信息索引库
+ * ============================================================ */
+function filtered(){
+  return DB.entries.filter(function(e){
+    if (S.cat !== 'ALL' && e.cat1 !== S.cat) return false;
+    if (S.sub !== 'ALL' && e.cat2 !== S.sub) return false;
+    if (S.unit !== 'ALL' && e.unit !== S.unit) return false;
+    if (S.medium !== 'ALL' && e.medium !== S.medium) return false;
+    if (S.status !== 'ALL' && e.status !== S.status) return false;
+    if (S.kw) {
+      var k = S.kw.toLowerCase();
+      var hay = (e.name + ' ' + e.code + ' ' + (e.keywords || '') + ' ' + (e.summary || '') + ' ' +
+        (e.cat2 || '') + ' ' + (e.place || '') + ' ' + (e.owner || '')).toLowerCase();
+      if (hay.indexOf(k) < 0) return false;
+    }
+    return true;
+  });
+}
+function unitList(){
+  var m = {};
+  DB.entries.forEach(function(e){ m[e.unit] = 1; });
+  return Object.keys(m);
+}
+function treeHTML(){
+  var all = DB.entries.length;
+  var h = '<div class="tree"><div class="g' + (S.cat === 'ALL' ? ' on' : '') + '" data-act="tree" data-cat="ALL" data-sub="ALL">' +
+    '<span>全部信息</span><span class="n">' + all + '</span></div>';
+  CATS.forEach(function(c){
+    var n = DB.entries.filter(function(e){ return e.cat1 === c; }).length;
+    var open = (S.cat === c);
+    h += '<div class="g' + (open && S.sub === 'ALL' ? ' on' : '') + '" data-act="tree" data-cat="' + esc(c) + '" data-sub="ALL">' +
+      '<span>' + esc(c) + '</span><span class="n">' + n + '</span></div>';
+    if (open) {
+      (DB.cats[c] || []).forEach(function(sc){
+        var sn = DB.entries.filter(function(e){ return e.cat1 === c && e.cat2 === sc; }).length;
+        h += '<div class="s' + (S.sub === sc ? ' on' : '') + '" data-act="tree" data-cat="' + esc(c) + '" data-sub="' + esc(sc) + '">' +
+          '<span>' + esc(sc) + '</span><span class="n">' + sn + '</span></div>';
+      });
+    }
+  });
+  return h + '</div>';
+}
+function listHTML(){
+  var list = filtered().sort(function(a, b){ return (a.code || '').localeCompare(b.code || ''); });
+  if (!list.length) return '<div class="empty">没有符合条件的条目</div>';
+  if (S.view === 'card') {
+    return '<div class="cards-grid">' + list.map(function(e){
+      return '<div class="ecard" data-act="entryView" data-id="' + e.id + '">' +
+        '<div class="t">' + esc(e.name) + '</div>' +
+        '<div class="m">' + esc(e.code) + ' ｜ ' + esc(e.cat1) + ' · ' + esc(e.cat2) + '<br>' +
+        '装置：' + esc(e.unit) + ' ｜ 版本 ' + esc(e.ver) + '<br>' +
+        '持有人：' + esc(e.dept || '—') + ' / ' + esc(e.owner || '—') + '<br>' +
+        '地点：' + esc(e.place || '—') + '</div>' +
+        '<div style="margin-top:8px">' + mediumTag(e) + ' ' + statusTag(e.status) + '</div></div>';
+    }).join('') + '</div>';
+  }
+  return '<div class="tb-wrap"><table class="t"><thead><tr>' +
+    '<th>编号</th><th>信息名称</th><th>类别 / 子类</th><th>装置/区域</th><th>版本</th><th>持有人</th>' +
+    '<th>储存地点</th><th>介质</th><th>更新日期</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+    list.map(function(e){
+      return '<tr><td class="mono">' + esc(e.code) + '</td>' +
+        '<td><a class="lnk" data-act="entryView" data-id="' + e.id + '"><b>' + esc(e.name) + '</b></a></td>' +
+        '<td>' + esc(e.cat1) + ' · <span style="color:#7A8FA3">' + esc(e.cat2) + '</span></td>' +
+        '<td>' + esc(e.unit) + '</td><td class="mono">' + esc(e.ver) + '</td>' +
+        '<td>' + esc(e.dept || '—') + '<div class="mini">' + esc(e.owner || '') + '</div></td>' +
+        '<td>' + esc(e.place || '—') + '</td>' +
+        '<td>' + mediumTag(e) + '</td>' +
+        '<td class="mono">' + esc(e.upDate || '—') + '</td>' +
+        '<td>' + statusTag(e.status) + '</td>' +
+        '<td><a class="lnk" data-act="entryView" data-id="' + e.id + '">查看</a></td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+function renderIndex(){
+  if (S.entryId) return renderEntry(S.entryId);
+  var units = unitList();
+  var bar = '<div class="toolbar">' +
+    '<button class="btn primary" data-act="entryNew">+ 新增信息条目</button>' +
+    '<button class="btn ghost" data-act="expCSV" data-id="catalog">导出目录清单</button>' +
+    '<span class="sp"></span>' +
+    '<span class="mini">共 ' + DB.entries.length + ' 条，当前筛选 ' + filtered().length + ' 条</span></div>';
+  var filters = '<div class="toolbar" style="gap:8px">' +
+    '<input id="kw" value="' + esc(S.kw) + '" placeholder="搜索名称 / 编号 / 关键词 / 地点" ' +
+    'style="padding:6px 10px;border:1px solid #D5DEE8;border-radius:6px;width:300px;font-size:12.5px">' +
+    '<select data-chg="unit" style="padding:6px 8px;border:1px solid #D5DEE8;border-radius:6px;font-size:12.5px">' +
+    '<option value="ALL">全部装置/区域</option>' + units.map(function(u){
+      return '<option value="' + esc(u) + '"' + (S.unit === u ? ' selected' : '') + '>' + esc(u) + '</option>';
+    }).join('') + '</select>' +
+    '<select data-chg="medium" style="padding:6px 8px;border:1px solid #D5DEE8;border-radius:6px;font-size:12.5px">' +
+    '<option value="ALL">全部介质</option>' + MEDIUMS.map(function(m){
+      return '<option value="' + m + '"' + (S.medium === m ? ' selected' : '') + '>' + m + '</option>';
+    }).join('') + '</select>' +
+    '<select data-chg="status" style="padding:6px 8px;border:1px solid #D5DEE8;border-radius:6px;font-size:12.5px">' +
+    '<option value="ALL">全部状态</option>' + STATUSES.map(function(s){
+      return '<option value="' + s + '"' + (S.status === s ? ' selected' : '') + '>' + s + '</option>';
+    }).join('') + '</select>' +
+    '<span class="sp"></span>' +
+    '<button class="btn sm ' + (S.view === 'table' ? 'primary' : 'ghost') + '" data-act="viewMode" data-id="table">表格</button>' +
+    '<button class="btn sm ' + (S.view === 'card' ? 'primary' : 'ghost') + '" data-act="viewMode" data-id="card">卡片</button>' +
+    '</div>';
+  return bar + filters +
+    '<div class="split"><div class="sidebox">' + treeHTML() + '</div>' +
+    '<div class="mainbox"><div id="listWrap">' + listHTML() + '</div></div></div>';
+}
+
+/* ---------- 条目详情 ---------- */
+function renderEntry(id){
+  var e = entryById(id);
+  if (!e) return '<div class="empty">条目不存在</div>';
+  var fs = filesOf(id);
+  var vs = DB.vers.filter(function(v){ return v.entryId === id; }).sort(function(a, b){ return (b.date || '').localeCompare(a.date || ''); });
+  var ls = DB.loans.filter(function(l){ return l.entryId === id; });
+
+  var ops = '<a class="btn sm ghost" href="#/index">← 返回索引库</a> ' +
+    '<button class="btn sm primary" data-act="verNew" data-id="' + id + '">发起更新（升版）</button> ' +
+    '<button class="btn sm" data-act="entryEdit" data-id="' + id + '">编辑信息</button> ' +
+    (e.status === '待更新' ? '<button class="btn sm" data-act="entryOK" data-id="' + id + '">标记已更新</button>'
+      : '<button class="btn sm" data-act="entryStale" data-id="' + id + '">标记待更新</button> ') +
+    '<button class="btn sm danger" data-act="entryDel" data-id="' + id + '">删除</button>';
+
+  var kv = '<div class="kv">' +
+    kvp('信息编号', e.code) + kvp('版本号', e.ver) +
+    kvp('一级分类', e.cat1) + kvp('二级分类', e.cat2) +
+    kvp('所属装置/区域', e.unit) + kvp('介质类型', e.medium) +
+    kvp('持有人（部门）', e.dept) + kvp('责任人', e.owner) +
+    kvp('储存地点', e.place) + kvp('纸质份数', e.medium === '电子' ? '—' : ((e.copies || 1) + ' 份')) +
+    kvp('生效日期', e.effDate) + kvp('最近更新', e.upDate) +
+    kvp('密级', e.secret) + kvp('状态', e.status) +
+    '</div>' +
+    (e.summary ? '<div style="margin-top:10px;font-size:12.5px;color:#5C7488"><b>摘要：</b>' + esc(e.summary) + '</div>' : '') +
+    (e.keywords ? '<div style="margin-top:6px;font-size:12px;color:#93A5B4">关键词：' + esc(e.keywords) + '</div>' : '');
+
+  var paper = '';
+  if (e.medium !== '电子') {
+    paper = '<div class="tips" style="margin:12px 0 0;background:#FFF7EC;border-color:#FBE0C0;color:#8A5A12">' +
+      '<b>纸质版信息：</b>责任人 <b>' + esc(e.owner || '未指定') + '</b> ｜ 存放位置：<b>' + esc(e.place || '未填写') + '</b>' +
+      ' ｜ 份数：' + (e.copies || 1) + ' 份。纸质件不挂电子副本，查阅请向责任人借阅并登记。</div>';
+  }
+
+  var fileRows = fs.length ? fs.map(function(f){
+    var act = '';
+    if (f.embedded && f.data) {
+      act = '<a class="lnk" data-act="preview" data-id="' + f.id + '">预览</a> · ' +
+        '<a class="lnk" download="' + esc(f.name) + '" href="' + f.data + '">下载</a>';
+    } else {
+      act = '<a class="lnk" data-act="copyPath" data-id="' + f.id + '">复制路径</a>';
+      if (f.path && f.path.indexOf(':') < 0) {
+        act += ' · <a class="lnk" href="' + esc(f.path.split('\\').join('/')) + '" target="_blank">打开文件</a>';
+      }
+    }
+    act += ' · <a class="lnk" style="color:#BF2C2C" data-act="fileDel" data-id="' + f.id + '">删除</a>';
+    return '<div class="att"><span class="nm"><b>' + esc(f.name) + '</b>' +
+      '<span class="mini"> ｜ ' + (f.embedded ? '已内嵌' : '本地路径') + (f.size ? ' ｜ ' + fmtSize(f.size) : '') + '</span>' +
+      (f.path ? '<div class="mini">' + esc(f.path) + '</div>' : '') + '</span>' + act + '</div>';
+  }).join('') : '<div class="empty" style="padding:14px">暂无附件。可上传 ≤600KB 的文件内嵌预览，或登记大文件在资料根目录下的相对路径。</div>';
+
+  var verRows = vs.length ? vs.map(function(v){
+    return '<tr><td class="mono">' + esc(v.ver) + '</td><td>' + esc(v.reason) + '</td><td>' + esc(v.by || '—') + '</td>' +
+      '<td class="mono">' + esc(v.date || '—') + '</td><td>' + esc(v.note || '—') + '</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="empty">暂无版本记录</td></tr>';
+
+  var loanRows = ls.length ? ls.map(function(l){
+    return '<tr><td>' + esc(l.borrower) + '</td><td>' + esc(l.dept || '—') + '</td><td class="mono">' + esc(l.date) + '</td>' +
+      '<td>' + (l.ret ? '<span class="tag g">' + esc(l.ret) + ' 已还</span>' : '<span class="tag r">未归还</span>') + '</td>' +
+      '<td>' + esc(l.note || '—') + '</td>' +
+      '<td>' + (l.ret ? '—' : '<a class="lnk" data-act="loanRet" data-id="' + l.id + '">登记归还</a>') + '</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="empty">暂无借阅记录</td></tr>';
+
+  return '<div class="toolbar">' + ops + '</div>' +
+    '<div class="sec"><h3>' + esc(e.name) + ' <span class="r">' + statusTag(e.status) + '</span></h3>' + kv + paper + '</div>' +
+    '<div class="sec"><h3>正文与附件<span class="r">' +
+      '<button class="btn sm ghost" data-act="fileUp" data-id="' + id + '">上传文件（内嵌）</button>' +
+      '<button class="btn sm ghost" data-act="filePath" data-id="' + id + '">登记本地路径</button></span></h3>' +
+      fileRows + '<div id="pvBox"></div></div>' +
+    '<div class="grid2">' +
+    '<div class="sec"><h3>版本历史<span class="r">共 ' + vs.length + ' 次</span></h3>' +
+      '<table class="t"><thead><tr><th>版本</th><th>更新原因</th><th>更新人</th><th>日期</th><th>说明</th></tr></thead><tbody>' +
+      verRows + '</tbody></table></div>' +
+    '<div class="sec"><h3>借阅记录<span class="r">' +
+      (e.medium === '电子' ? '电子版一般不借出' : '<button class="btn sm ghost" data-act="loanNew" data-id="' + id + '">+ 登记借出</button>') +
+      '</span></h3><table class="t"><thead><tr><th>借用人</th><th>部门</th><th>借出日期</th><th>状态</th><th>备注</th><th>操作</th></tr></thead><tbody>' +
+      loanRows + '</tbody></table></div></div>';
+}
+function kvp(k, v){ return '<div class="k">' + esc(k) + '</div><div class="v">' + esc(v || '—') + '</div>'; }
+
+/* ---------- 条目表单 ---------- */
+function openEntryForm(id, baseId){
+  var e = id ? entryById(id) : null;
+  var b = baseId ? DB.base.find(function(x){ return x.id === baseId; }) : null;
+  var cat1 = e ? e.cat1 : (b ? b.cat1 : '化学品危险性');
+  var subs = DB.cats[cat1] || [];
+  var fields = [
+    { k: 'name', label: '信息名称', value: e ? e.name : (b ? b.name : ''), req: true, full: true },
+    { k: 'cat1', label: '一级分类', type: 'select', options: CATS, value: cat1 },
+    { k: 'cat2', label: '二级分类', type: 'select', options: subs, value: e ? e.cat2 : (b ? b.cat2 : subs[0]) },
+    { k: 'unit', label: '所属装置/区域', value: e ? e.unit : (b ? b.unit : ''), req: true, ph: '如 常压装置 / 罐区 / 公用工程' },
+    { k: 'code', label: '信息编号', value: e ? e.code : '', ph: '留空自动生成' },
+    { k: 'ver', label: '版本号', value: e ? e.ver : 'V1.0' },
+    { k: 'dept', label: '持有人（部门）', value: e ? e.dept : '', req: true },
+    { k: 'owner', label: '责任人（姓名）', value: e ? e.owner : '', req: true },
+    { k: 'place', label: '储存地点', value: e ? e.place : '', req: true, ph: '如 安全部资料柜3号 / 柜2-盒5' },
+    { k: 'copies', label: '纸质份数（纸质版填写）', type: 'number', value: e ? (e.copies || 1) : 1 },
+    { k: 'medium', label: '介质类型', type: 'select', options: MEDIUMS, value: e ? e.medium : '电子' },
+    { k: 'secret', label: '密级', type: 'select', options: ['公开', '内部', '秘密'], value: e ? e.secret : '内部' },
+    { k: 'effDate', label: '生效日期', type: 'date', value: e ? e.effDate : todayStr() },
+    { k: 'upDate', label: '最近更新日期', type: 'date', value: e ? e.upDate : todayStr() },
+    { k: 'status', label: '状态', type: 'select', options: STATUSES, value: e ? e.status : '有效' },
+    { k: 'summary', label: '摘要', type: 'textarea', rows: 2, value: e ? e.summary : '', full: true },
+    { k: 'keywords', label: '关键词（空格分隔，便于检索）', value: e ? e.keywords : '', full: true }
+  ];
+  openModal(id ? '编辑信息条目' : '新增信息条目', formHTML(fields), function(mask){
+    var name = fv(mask, 'name'), unit = fv(mask, 'unit'), dept = fv(mask, 'dept'), owner = fv(mask, 'owner'), place = fv(mask, 'place');
+    if (!name) { alert('请填写信息名称'); return false; }
+    if (!unit) { alert('请填写所属装置/区域'); return false; }
+    if (!dept || !owner) { alert('持有人与责任人为必填（纸质版需据此标注）'); return false; }
+    if (!place) { alert('请填写储存地点'); return false; }
+    var data = {
+      name: name, cat1: fv(mask, 'cat1'), cat2: fv(mask, 'cat2'), unit: unit,
+      code: fv(mask, 'code') || nextCode(fv(mask, 'cat1'), fv(mask, 'cat2')),
+      ver: fv(mask, 'ver') || 'V1.0', dept: dept, owner: owner, place: place,
+      copies: num(fv(mask, 'copies')) || 1, medium: fv(mask, 'medium'), secret: fv(mask, 'secret'),
+      effDate: fv(mask, 'effDate'), upDate: fv(mask, 'upDate'), status: fv(mask, 'status'),
+      summary: fv(mask, 'summary'), keywords: fv(mask, 'keywords')
+    };
+    if (e) { Object.assign(e, data); }
+    else {
+      data.id = uid('en_');
+      data.createdAt = todayStr();
+      data.baseId = baseId || '';
+      DB.entries.push(data);
+    }
+    save(); render(); toast('已保存');
+  });
+  setTimeout(function(){
+    var s1 = $('.modal [name="cat1"]'), s2 = $('.modal [name="cat2"]');
+    if (s1 && s2) s1.onchange = function(){
+      s2.innerHTML = (DB.cats[s1.value] || []).map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
+    };
+  }, 40);
+}
+
+/* ============================================================
+ * 视图：应建清单
+ * ============================================================ */
+function renderBase(){
+  var bs = baseStats();
+  var bar = '<div class="toolbar">' +
+    '<button class="btn primary" data-act="baseSeed">载入推荐基线（按四大类）</button>' +
+    '<button class="btn" data-act="baseNew">+ 新增应建项</button>' +
+    '<button class="btn ghost" data-act="expCSV" data-id="base">导出应建清单</button>' +
+    '<span class="sp"></span><span class="mini">应建 ' + bs.total + ' 份 · 已建 ' + bs.built + ' 份 · 覆盖率 ' + bs.rate + '%</span></div>';
+  var rows = DB.base.map(function(b){
+    var built = DB.entries.filter(function(e){ return e.baseId === b.id && e.status !== '缺失'; }).length;
+    var qty = b.qty || 1;
+    var gap = Math.max(0, qty - built);
+    return '<tr><td>' + esc(b.cat1) + '</td><td><span style="color:#7A8FA3">' + esc(b.cat2) + '</span></td>' +
+      '<td><b>' + esc(b.name) + '</b></td><td>' + esc(b.unit) + '</td>' +
+      '<td class="num mono">' + qty + '</td><td class="num mono">' + Math.min(built, qty) + '</td>' +
+      '<td>' + (gap ? '<span class="tag r">缺 ' + gap + '</span>' : '<span class="tag g">已齐备</span>') + '</td>' +
+      '<td><a class="lnk" data-act="baseCreate" data-id="' + b.id + '">按此项建档</a> · ' +
+      '<a class="lnk" data-act="baseEdit" data-id="' + b.id + '">编辑</a> · ' +
+      '<a class="lnk" style="color:#BF2C2C" data-act="baseDel" data-id="' + b.id + '">删除</a></td></tr>';
+  }).join('');
+  return bar +
+    '<div class="tips">应建清单是<b>完整性</b>的判定分母：每项按「应建份数」统计，已建条目自动匹配（建档时选择来自该应建项）。基线可按本企业装置套数、危化品数量调整份数。</div>' +
+    '<div class="sec"><h3>应建清单（' + DB.base.length + ' 个类目）</h3>' +
+    '<div class="tb-wrap"><table class="t"><thead><tr><th>一级分类</th><th>二级分类</th><th>信息名称</th><th>装置/区域</th>' +
+    '<th class="num">应建份数</th><th class="num">已建</th><th>缺口</th><th>操作</th></tr></thead><tbody>' +
+    (rows || '<tr><td colspan="8" class="empty">尚未载入应建清单，点上方「载入推荐基线」</td></tr>') + '</tbody></table></div></div>';
+}
+function openBaseForm(id){
+  var b = id ? DB.base.find(function(x){ return x.id === id; }) : null;
+  var fields = [
+    { k: 'cat1', label: '一级分类', type: 'select', options: CATS, value: b ? b.cat1 : '化学品危险性' },
+    { k: 'cat2', label: '二级分类', type: 'select', options: DB.cats[b ? b.cat1 : '化学品危险性'] || [], value: b ? b.cat2 : (DB.cats['化学品危险性'] || [])[0] },
+    { k: 'name', label: '应建信息名称', value: b ? b.name : '', req: true, full: true },
+    { k: 'unit', label: '装置/区域', value: b ? b.unit : '全公司' },
+    { k: 'qty', label: '应建份数', type: 'number', value: b ? b.qty : 1, hint: '如每个危化品 1 份 SDS，则按危化品数量填写' }
+  ];
+  openModal(id ? '编辑应建项' : '新增应建项', formHTML(fields), function(mask){
+    var name = fv(mask, 'name'); if (!name) { alert('请填写名称'); return false; }
+    var data = { cat1: fv(mask, 'cat1'), cat2: fv(mask, 'cat2'), name: name, unit: fv(mask, 'unit'), qty: num(fv(mask, 'qty')) || 1, req: true };
+    if (b) Object.assign(b, data); else { data.id = uid('bs_'); DB.base.push(data); }
+    save(); render(); toast('已保存');
+  });
+  setTimeout(function(){
+    var s1 = $('.modal [name="cat1"]'), s2 = $('.modal [name="cat2"]');
+    if (s1 && s2) s1.onchange = function(){
+      s2.innerHTML = (DB.cats[s1.value] || []).map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
+    };
+  }, 40);
+}
+function seedBaseline(){
+  if (DB.base.length && !confirm('已存在 ' + DB.base.length + ' 项应建清单，继续将追加推荐基线（不会删除现有项）。')) return;
+  var add = baselineSeed();
+  var exist = {};
+  DB.base.forEach(function(b){ exist[b.cat1 + '|' + b.name] = 1; });
+  var n = 0;
+  add.forEach(function(b){ if (!exist[b.cat1 + '|' + b.name]) { b.id = uid('bs_'); DB.base.push(b); n++; } });
+  save(); render(); toast('已添加 ' + n + ' 条基线');
+}
+
+/* ============================================================
+ * 视图：纸质件与借阅
+ * ============================================================ */
+function renderPaper(){
+  var list = DB.entries.filter(function(e){ return e.medium !== '电子' && e.status !== '缺失'; });
+  var out = DB.loans.filter(function(l){ return !l.ret; });
+  var rows = list.map(function(e){
+    var ls = DB.loans.filter(function(l){ return l.entryId === e.id; });
+    var unret = ls.filter(function(l){ return !l.ret; });
+    return '<tr><td><a class="lnk" data-act="entryView" data-id="' + e.id + '"><b>' + esc(e.name) + '</b></a>' +
+      '<div class="mini">' + esc(e.code) + '</div></td>' +
+      '<td>' + esc(e.cat1) + ' · ' + esc(e.cat2) + '</td>' +
+      '<td>' + esc(e.dept || '—') + '<div class="mini">' + esc(e.owner || '') + '</div></td>' +
+      '<td>' + esc(e.place || '—') + '</td>' +
+      '<td class="num mono">' + (e.copies || 1) + '</td>' +
+      '<td>' + (unret.length ? '<span class="tag r">借出 ' + unret.length + ' 份</span>' : '<span class="tag g">在库</span>') + '</td>' +
+      '<td><a class="lnk" data-act="loanNew" data-id="' + e.id + '">登记借出</a> · ' +
+      '<a class="lnk" data-act="entryView" data-id="' + e.id + '">查看</a></td></tr>';
+  }).join('');
+  var loanRows = DB.loans.slice().sort(function(a, b){ return (b.date || '').localeCompare(a.date || ''); }).map(function(l){
+    var e = entryById(l.entryId) || {};
+    return '<tr><td>' + esc(e.name || '（条目已删除）') + '</td><td>' + esc(l.borrower) + '</td><td>' + esc(l.dept || '—') + '</td>' +
+      '<td class="mono">' + esc(l.date) + '</td>' +
+      '<td>' + (l.ret ? '<span class="tag g">' + esc(l.ret) + ' 已还</span>' : '<span class="tag r">未归还</span>') + '</td>' +
+      '<td>' + esc(l.note || '—') + '</td>' +
+      '<td>' + (l.ret ? '—' : '<a class="lnk" data-act="loanRet" data-id="' + l.id + '">登记归还</a>') + '</td></tr>';
+  }).join('');
+  return '<div class="tips">纸质版信息在索引库列表中显示为 <span class="tag o">纸质版｜责任人：×××</span>，此处集中查看<b>存放位置（柜/盒）、份数与借阅情况</b>。借阅只登记、不审批；借出未还会计入首页待办。</div>' +
+    '<div class="stat-line"><span>纸质版条目 <b>' + list.length + '</b> 条</span>' +
+    '<span>借出未还 <b style="color:' + (out.length ? '#D93A3A' : '#17324D') + '">' + out.length + '</b> 份</span>' +
+    '<span>纸质份数合计 <b>' + list.reduce(function(s, e){ return s + (e.copies || 1); }, 0) + '</b> 份</span></div>' +
+    '<div class="sec"><h3>纸质版信息清单</h3>' +
+    '<div class="tb-wrap"><table class="t"><thead><tr><th>信息名称</th><th>类别</th><th>持有人 / 责任人</th><th>存放位置</th>' +
+    '<th class="num">份数</th><th>借阅状态</th><th>操作</th></tr></thead><tbody>' +
+    (rows || '<tr><td colspan="7" class="empty">暂无纸质版条目</td></tr>') + '</tbody></table></div></div>' +
+    '<div class="sec"><h3>借阅台账</h3>' +
+    '<div class="tb-wrap"><table class="t"><thead><tr><th>信息名称</th><th>借用人</th><th>部门</th><th>借出日期</th>' +
+    '<th>状态</th><th>备注</th><th>操作</th></tr></thead><tbody>' +
+    (loanRows || '<tr><td colspan="7" class="empty">暂无借阅记录</td></tr>') + '</tbody></table></div></div>';
+}
+
+/* ============================================================
+ * 视图：抽查与考核
+ * ============================================================ */
+function renderSpot(){
+  if (S.spotId) return renderSpotDetail(S.spotId);
+  var bar = '<div class="toolbar">' +
+    '<button class="btn primary" data-act="spotNew">生成本期抽查单</button>' +
+    '<button class="btn ghost" data-act="expCSV" data-id="spot">导出抽查记录</button>' +
+    '<span class="sp"></span><span class="mini">本期：' + periodNow() + '</span></div>';
+  var rows = DB.spots.slice().sort(function(a, b){ return (b.date || '').localeCompare(a.date || ''); }).map(function(sp){
+    var r = spotRate(sp);
+    var open = sp.items.filter(function(i){ return !i.done && i.result !== '相符'; }).length;
+    return '<tr><td class="mono">' + esc(sp.batch) + '</td><td class="mono">' + esc(sp.date) + '</td>' +
+      '<td class="num mono">' + sp.items.length + '</td>' +
+      '<td class="num mono">' + sp.items.filter(function(i){ return i.result === '相符'; }).length + '</td>' +
+      '<td class="num mono">' + sp.items.filter(function(i){ return i.result === '不符'; }).length + '</td>' +
+      '<td class="num mono">' + sp.items.filter(function(i){ return i.result === '缺失'; }).length + '</td>' +
+      '<td><span class="tag ' + (r >= 90 ? 'g' : r >= 70 ? 'y' : 'r') + '">' + r + '%</span></td>' +
+      '<td>' + (open ? '<span class="tag r">待整改 ' + open + '</span>' : '<span class="tag g">已闭环</span>') + '</td>' +
+      '<td><a class="lnk" data-act="spotView" data-id="' + sp.id + '">查看/落实整改</a></td></tr>';
+  }).join('');
+
+  var la = latestAssess();
+  var bs = baseStats();
+  var cons = DB.spots.length ? spotRate(DB.spots[DB.spots.length - 1]) : 0;
+  var assessRows = DB.assess.slice().sort(function(a, b){ return (b.period || '').localeCompare(a.period || ''); }).map(function(a){
+    return '<tr><td class="mono">' + esc(a.period) + '</td><td class="num mono">' + a.integ + '</td>' +
+      '<td class="num mono">' + (a.cons == null ? '—' : a.cons) + '</td>' +
+      '<td class="num mono" style="font-weight:600">' + a.total + '</td>' +
+      '<td><span class="tag ' + (a.total >= 90 ? 'g' : a.total >= 80 ? 'b' : a.total >= 70 ? 'y' : 'r') + '">' + esc(a.level) + '</span></td>' +
+      '<td class="mono">' + esc(a.date) + '</td><td>' + esc(a.note || '—') + '</td></tr>';
+  }).join('');
+
+  return bar +
+    '<div class="tips">抽查：系统按条目随机抽取生成抽查单 → 逐条核对「清单记录」与「实物/文件」是否相符 → 不符项填写整改要求与期限 → 复核闭环。' +
+    '考核每半年一次：<b>总分 =（完整性得分 + 一致性得分）÷ 2</b>；完整性 = 应建覆盖率，一致性 = 抽查符合率。</div>' +
+    '<div class="sec"><h3>抽查批次</h3>' +
+    '<div class="tb-wrap"><table class="t"><thead><tr><th>批次</th><th>日期</th><th class="num">抽查数</th><th class="num">相符</th>' +
+    '<th class="num">不符</th><th class="num">缺失</th><th>符合率</th><th>整改</th><th>操作</th></tr></thead><tbody>' +
+    (rows || '<tr><td colspan="9" class="empty">尚未生成抽查批次</td></tr>') + '</tbody></table></div></div>' +
+    '<div class="sec"><h3>半年考核<span class="r">' +
+    '<button class="btn sm primary" data-act="assessGen">生成本期考核（完整性 ' + bs.rate + '% ／ 一致性 ' + cons + '%）</button></span></h3>' +
+    '<table class="t"><thead><tr><th>考核期</th><th class="num">完整性</th><th class="num">一致性</th><th class="num">总分</th>' +
+    '<th>等级</th><th>生成日期</th><th>说明</th></tr></thead><tbody>' +
+    (assessRows || '<tr><td colspan="7" class="empty">本期尚未考核</td></tr>') + '</tbody></table></div>';
+}
+function renderSpotDetail(id){
+  var sp = DB.spots.find(function(x){ return x.id === id; });
+  if (!sp) return '<div class="empty">批次不存在</div>';
+  var rows = sp.items.map(function(it, idx){
+    var e = entryById(it.entryId) || { name: '（条目已删除）', code: '', unit: '', owner: '', place: '' };
+    return '<tr><td class="num mono">' + (idx + 1) + '</td>' +
+      '<td><a class="lnk" data-act="entryView" data-id="' + it.entryId + '">' + esc(e.name) + '</a>' +
+      '<div class="mini">' + esc(e.code) + ' ｜ ' + esc(e.unit) + '</div></td>' +
+      '<td>' + esc(e.owner || '—') + '<div class="mini">' + esc(e.place || '') + '</div></td>' +
+      '<td><select data-chg="spotResult" data-sid="' + sp.id + '" data-idx="' + idx + '" style="padding:4px 6px;border:1px solid #D5DEE8;border-radius:5px">' +
+      ['', '相符', '不符', '缺失'].map(function(v){
+        return '<option value="' + v + '"' + (it.result === v ? ' selected' : '') + '>' + (v || '待抽查') + '</option>';
+      }).join('') + '</select></td>' +
+      '<td>' + esc(it.issue || '—') + '</td>' +
+      '<td>' + esc(it.req || '—') + '</td>' +
+      '<td class="mono">' + esc(it.deadline || '—') + '</td>' +
+      '<td>' + (it.done ? '<span class="tag g">已闭环</span>' : (it.result === '相符' ? '<span class="tag n">无需整改</span>' : '<span class="tag r">待整改</span>')) + '</td>' +
+      '<td><a class="lnk" data-act="spotItem" data-sid="' + sp.id + '" data-idx="' + idx + '">填写/整改</a></td></tr>';
+  }).join('');
+  return '<div class="toolbar"><a class="btn sm ghost" href="#/spot">← 返回抽查列表</a>' +
+    '<button class="btn sm ghost" data-act="spotPrint" data-id="' + sp.id + '">打印抽查单</button>' +
+    '<button class="btn sm danger" data-act="spotDel" data-id="' + sp.id + '">删除批次</button>' +
+    '<span class="sp"></span><span class="mini">符合率 ' + spotRate(sp) + '%</span></div>' +
+    '<div class="sec"><h3>抽查单 ' + esc(sp.batch) + ' <span class="r">' + esc(sp.date) + '｜共 ' + sp.items.length + ' 条</span></h3>' +
+    '<table class="t"><thead><tr><th class="num">序号</th><th>信息条目</th><th>持有人/位置</th><th>核对结论</th>' +
+    '<th>发现问题</th><th>整改要求</th><th>整改期限</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+    rows + '</tbody></table></div>';
+}
+
+/* ============================================================
+ * 视图：目录清单输出
+ * ============================================================ */
+function renderReport(){
+  var items = [
+    ['catalog', '安全生产信息目录清单', '全部条目（可按类别分册打印）'],
+    ['base', '应建清单（完整性核对表）', '应建份数、已建、缺口'],
+    ['paper', '纸质版信息清单与借阅台账', '位置、份数、借出归还'],
+    ['spot', '抽查记录与整改跟踪表', '批次、结论、整改闭环']
+  ];
+  return '<div class="tips">目录清单字段：<b>序号、信息名称、编号、类别、版本号、持有人、储存地点、介质、更新日期、责任人、状态</b>。CSV 可用 Excel 直接打开；打印版按四大类分册，可另存为 PDF。</div>' +
+    '<div class="sec"><h3>导出清单</h3>' +
+    '<table class="t"><thead><tr><th style="width:280px">报表</th><th>内容</th><th style="width:190px">操作</th></tr></thead><tbody>' +
+    items.map(function(i){
+      return '<tr><td><b>' + i[1] + '</b></td><td style="color:#5C7488">' + i[2] + '</td>' +
+        '<td><button class="btn sm ghost" data-act="expCSV" data-id="' + i[0] + '">导出 CSV</button></td></tr>';
+    }).join('') + '</tbody></table></div>' +
+    '<div class="sec"><h3>打印目录清单（按类分册）</h3>' +
+    '<div class="toolbar">' +
+    '<button class="btn primary" data-act="printCat" data-id="ALL">全部四类一齐打印</button>' +
+    CATS.map(function(c){ return '<button class="btn" data-act="printCat" data-id="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') +
+    '</div><div class="mini">打印前请确认「介质」列已标注纸质版责任人。</div></div>';
+}
+function catalogHTML(cat){
+  var list = DB.entries.filter(function(e){ return cat === 'ALL' || e.cat1 === cat; })
+    .sort(function(a, b){ return (a.cat1 + a.code).localeCompare(b.cat1 + b.code); });
+  var title = cat === 'ALL' ? '安全生产信息目录清单（全部分册）' : ('安全生产信息目录清单 · ' + cat);
+  return '<div class="print-title"><h1>' + esc(title) + '</h1>' +
+    '<div class="sub">' + esc(DB.meta.company || '') + '　编制日期：' + todayStr() + '</div></div>' +
+    '<table class="t"><thead><tr><th class="num">序号</th><th>信息名称</th><th>编号</th><th>类别</th><th>版本号</th>' +
+    '<th>持有人</th><th>储存地点</th><th>介质</th><th>更新日期</th><th>责任人</th><th>状态</th></tr></thead><tbody>' +
+    (list.length ? list.map(function(e, i){
+      return '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(e.name) + '</td><td>' + esc(e.code) + '</td>' +
+        '<td>' + esc(e.cat1) + '·' + esc(e.cat2) + '</td><td>' + esc(e.ver) + '</td>' +
+        '<td>' + esc(e.dept || '—') + '</td><td>' + esc(e.place || '—') + '</td>' +
+        '<td>' + (e.medium === '纸质' ? '纸质版' : e.medium) + '</td>' +
+        '<td>' + esc(e.upDate || '—') + '</td><td>' + esc(e.owner || '—') + '</td><td>' + esc(e.status) + '</td></tr>';
+    }).join('') : '<tr><td colspan="11" class="empty">暂无条目</td></tr>') +
+    '</tbody></table>';
+}
+
+/* ============================================================
+ * 视图：数据管理
+ * ============================================================ */
+function renderData(){
+  var size = 0;
+  try { size = Math.round((localStorage.getItem(LS_KEY) || '').length / 1024); } catch(e){}
+  var catRows = CATS.map(function(c){
+    return '<tr><td><b>' + esc(c) + '</b><div class="mini">编号前缀 ' + PFX[c] + '</div></td>' +
+      '<td>' + (DB.cats[c] || []).map(function(s){
+        return '<span class="tag n" style="margin:0 6px 6px 0">' + esc(s) +
+          ' <a class="lnk" style="color:#BF2C2C" data-act="catDel" data-cat="' + esc(c) + '" data-id="' + esc(s) + '">×</a></span>';
+      }).join('') + '</td>' +
+      '<td><button class="btn sm ghost" data-act="catAdd" data-id="' + esc(c) + '">+ 子类</button></td></tr>';
+  }).join('');
+  return '<div class="tips">全部数据保存在本机浏览器（localStorage），<b>更换电脑、清理浏览器缓存或重装系统会丢失</b>。建议每周导出一次 JSON 备份；大文件请放在资料根目录下，只登记相对路径。</div>' +
+    '<div class="sec"><h3>企业信息与资料根目录</h3>' +
+    '<div class="toolbar">' +
+    '<input id="cmpName" value="' + esc(DB.meta.company) + '" placeholder="企业名称" style="padding:7px 9px;border:1px solid #D5DEE8;border-radius:6px;width:280px;font-size:13px">' +
+    '<input id="rootDir" value="' + esc(DB.meta.rootDir) + '" placeholder="D:\\安全信息库" style="padding:7px 9px;border:1px solid #D5DEE8;border-radius:6px;width:280px;font-size:13px">' +
+    '<button class="btn primary" data-act="saveMeta">保存</button></div>' +
+    '<div class="mini">资料根目录下的组织结构建议：\\化学品\\SDS、\\化学品\\档案、\\工艺\\PID、\\设备\\数据表、\\其他\\事故案例。登记附件时填写相对于该目录的路径，如「化学品\\SDS\\甲醇SDS.pdf」。</div></div>' +
+    '<div class="sec"><h3>二级分类维护</h3>' +
+    '<table class="t"><thead><tr><th style="width:200px">一级分类</th><th>二级分类（点 × 删除）</th><th style="width:110px">操作</th></tr></thead><tbody>' +
+    catRows + '</tbody></table></div>' +
+    '<div class="sec"><h3>备份与恢复</h3>' +
+    '<div class="stat-line"><span>当前数据量 <b>' + size + '</b> KB</span><span>上次备份 <b style="font-size:13px">' + esc(DB.meta.lastBackup || '从未备份') + '</b></span></div>' +
+    '<div class="toolbar"><button class="btn primary" data-act="backupNow">导出全量备份（JSON）</button>' +
+    '<button class="btn" data-act="restore">从备份文件恢复</button>' +
+    '<button class="btn ghost" data-act="expCSV" data-id="catalog">导出目录清单</button></div></div>' +
+    '<div class="sec"><h3>数据初始化</h3>' +
+    '<div class="toolbar"><button class="btn" data-act="demoAll">载入演示数据</button>' +
+    '<button class="btn danger" data-act="clearAll">清空全部数据</button></div>' +
+    '<div class="mini">清空后仅保留企业名称与资料根目录；操作不可撤销，请先导出备份。</div></div>';
+}
+
+/* ============================================================
+ * 事件
+ * ============================================================ */
+var ACT = {
+  gotoBackup: function(){ ACT.backupNow(); go('#/data'); },
+  tree: function(id, el){ S.cat = el.dataset.cat; S.sub = el.dataset.sub; render(); },
+  viewMode: function(id){ S.view = id; render(); },
+  /* 条目 */
+  entryNew: function(){ openEntryForm(null, null); },
+  entryEdit: function(id){ openEntryForm(id, null); },
+  entryView: function(id){ go('#/index/' + id); },
+  entryDel: function(id){
+    if (!confirm('确认删除该条目及其附件、版本、借阅记录？')) return;
+    DB.entries = DB.entries.filter(function(e){ return e.id !== id; });
+    DB.files = DB.files.filter(function(f){ return f.entryId !== id; });
+    DB.vers = DB.vers.filter(function(v){ return v.entryId !== id; });
+    DB.loans = DB.loans.filter(function(l){ return l.entryId !== id; });
+    save(); go('#/index'); toast('已删除');
+  },
+  entryStale: function(id){ var e = entryById(id); if (e) { e.status = '待更新'; save(); render(); toast('已标记待更新'); } },
+  entryOK: function(id){ var e = entryById(id); if (e) { e.status = '有效'; save(); render(); toast('已标记为有效'); } },
+  /* 附件 */
+  fileUp: function(id){
+    pickFile(function(f){
+      if (!f.data) { toast('文件过大未内嵌，请改用「登记本地路径」'); return; }
+      DB.files.push({ id: uid('fl_'), entryId: id, name: f.name, size: f.size, path: '', embedded: true, data: f.data, upDate: todayStr() });
+      save(); render(); toast('附件已内嵌，可直接预览');
+    });
+  },
+  filePath: function(id){
+    openModal('登记本地文件路径', formHTML([
+      { k: 'name', label: '附件显示名称', value: '', req: true },
+      { k: 'path', label: '相对路径 / 完整路径', value: '', req: true, full: true,
+        hint: '建议填相对资料根目录（' + esc(DB.meta.rootDir) + '）的路径，如 化学品\\SDS\\甲醇SDS.pdf' }
+    ]), function(mask){
+      var nm = fv(mask, 'name'), p = fv(mask, 'path');
+      if (!nm || !p) { alert('请填写附件名称与路径'); return false; }
+      DB.files.push({ id: uid('fl_'), entryId: id, name: nm, size: 0, path: p, embedded: false, data: '', upDate: todayStr() });
+      save(); render(); toast('已登记路径');
+    });
+  },
+  fileDel: function(id){
+    if (!confirm('删除该附件记录？')) return;
+    DB.files = DB.files.filter(function(f){ return f.id !== id; }); save(); render();
+  },
+  preview: function(id){ previewFile(id); },
+  copyPath: function(id){
+    var f = DB.files.find(function(x){ return x.id === id; });
+    if (!f) return;
+    var p = f.path || '';
+    if (p && p.indexOf(':') < 0) p = (DB.meta.rootDir || '').replace(/\\+$/, '') + '\\' + p;
+    copyText(p || f.name);
+  },
+  /* 版本 */
+  verNew: function(id){
+    var e = entryById(id); if (!e) return;
+    var nv = 'V' + ((parseFloat(String(e.ver).replace(/[^\d.]/g, '')) || 1) + 1).toFixed(1);
+    openModal('发起更新（升版）', formHTML([
+      { k: 'ver', label: '新版本号', value: nv, req: true },
+      { k: 'reason', label: '更新原因', type: 'select', options: UPDATE_REASONS, value: UPDATE_REASONS[0] },
+      { k: 'by', label: '更新人', value: e.owner || '' },
+      { k: 'date', label: '更新日期', type: 'date', value: todayStr() },
+      { k: 'note', label: '更新说明', type: 'textarea', rows: 2, value: '', full: true }
+    ]), function(mask){
+      var v = fv(mask, 'ver'); if (!v) { alert('请填写版本号'); return false; }
+      DB.vers.push({ id: uid('vs_'), entryId: id, ver: v, reason: fv(mask, 'reason'), by: fv(mask, 'by'),
+        date: fv(mask, 'date'), note: fv(mask, 'note') });
+      e.ver = v; e.upDate = fv(mask, 'date') || todayStr(); e.status = '有效';
+      save(); render(); toast('已升版至 ' + v + '，旧版信息保留在版本历史');
+    });
+  },
+  /* 借阅 */
+  loanNew: function(id){
+    var e = entryById(id) || {};
+    openModal('登记借出 · ' + (e.name || ''), formHTML([
+      { k: 'borrower', label: '借用人', value: '', req: true },
+      { k: 'dept', label: '部门/单位', value: '' },
+      { k: 'date', label: '借出日期', type: 'date', value: todayStr() },
+      { k: 'note', label: '用途备注', value: '' }
+    ]), function(mask){
+      var b = fv(mask, 'borrower'); if (!b) { alert('请填写借用人'); return false; }
+      DB.loans.push({ id: uid('ln_'), entryId: id, borrower: b, dept: fv(mask, 'dept'),
+        date: fv(mask, 'date') || todayStr(), ret: '', note: fv(mask, 'note') });
+      save(); render(); toast('已登记借出');
+    });
+  },
+  loanRet: function(id){
+    var l = DB.loans.find(function(x){ return x.id === id; }); if (!l) return;
+    l.ret = todayStr(); save(); render(); toast('已登记归还');
+  },
+  /* 应建清单 */
+  baseSeed: function(){ seedBaseline(); },
+  baseNew: function(){ openBaseForm(null); },
+  baseEdit: function(id){ openBaseForm(id); },
+  baseDel: function(id){
+    if (!confirm('删除该应建项？已建条目不会被删除。')) return;
+    DB.base = DB.base.filter(function(b){ return b.id !== id; }); save(); render();
+  },
+  baseCreate: function(id){ openEntryForm(null, id); },
+  /* 抽查 */
+  spotNew: function(){
+    var pool = DB.entries.filter(function(e){ return e.status !== '缺失'; });
+    if (!pool.length) { toast('暂无信息条目可抽查'); return; }
+    openModal('生成本期抽查单', formHTML([
+      { k: 'n', label: '抽查条数', type: 'number', value: 6, req: true },
+      { k: 'date', label: '抽查日期', type: 'date', value: todayStr() }
+    ]) + '<div class="hint">从全部有效条目中随机抽取，生成后逐条核对「清单记录」与「实物/文件」是否相符。</div>', function(mask){
+      var n = Math.max(1, Math.min(num(fv(mask, 'n')) || 6, pool.length));
+      var picked = pool.slice();
+      for (var i = picked.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = picked[i]; picked[i] = picked[j]; picked[j] = t; }
+      picked = picked.slice(0, n);
+      var no = DB.spots.filter(function(s){ return s.batch.indexOf(periodNow()) === 0; }).length + 1;
+      var sp = { id: uid('sp_'), batch: periodNow() + '-' + pad2(no), date: fv(mask, 'date') || todayStr(),
+        items: picked.map(function(e){ return { entryId: e.id, result: '', issue: '', req: '', deadline: '', done: false, recheck: '' }; }) };
+      DB.spots.push(sp); save(); go('#/spot/' + sp.id); toast('抽查单已生成');
+    });
+  },
+  spotView: function(id){ go('#/spot/' + id); },
+  spotDel: function(id){
+    if (!confirm('删除该抽查批次？')) return;
+    DB.spots = DB.spots.filter(function(s){ return s.id !== id; }); save(); go('#/spot');
+  },
+  spotItem: function(id, el){
+    var sp = DB.spots.find(function(s){ return s.id === id; });
+    var idx = parseInt(el.dataset.idx, 10);
+    var it = sp.items[idx];
+    var e = entryById(it.entryId) || {};
+    openModal('抽查核对 · ' + (e.name || ''), formHTML([
+      { k: 'result', label: '核对结论', type: 'select', options: ['相符', '不符', '缺失'], value: it.result || '相符' },
+      { k: 'deadline', label: '整改期限', type: 'date', value: it.deadline || '' },
+      { k: 'issue', label: '发现问题', type: 'textarea', rows: 2, value: it.issue || '', full: true },
+      { k: 'req', label: '整改要求', type: 'textarea', rows: 2, value: it.req || '', full: true },
+      { k: 'recheck', label: '复核意见（整改完成后填）', value: it.recheck || '', full: true }
+    ]), function(mask){
+      it.result = fv(mask, 'result');
+      it.deadline = fv(mask, 'deadline');
+      it.issue = fv(mask, 'issue');
+      it.req = fv(mask, 'req');
+      it.recheck = fv(mask, 'recheck');
+      if (it.result === '相符') it.done = true;
+      if (it.recheck) it.done = true;
+      save(); render(); toast('已保存');
+    });
+  },
+  spotPrint: function(id){
+    var sp = DB.spots.find(function(s){ return s.id === id; });
+    if (!sp) return;
+    var rows = sp.items.map(function(it, i){
+      var e = entryById(it.entryId) || {};
+      return '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(e.name) + '</td><td>' + esc(e.code) + '</td>' +
+        '<td>' + esc(e.owner || '—') + '</td><td>' + esc(e.place || '—') + '</td>' +
+        '<td>' + esc(it.result || '') + '</td><td>' + esc(it.issue || '') + '</td><td>' + esc(it.req || '') + '</td></tr>';
+    }).join('');
+    $('#view').innerHTML = '<div class="print-title"><h1>安全生产信息抽查记录表</h1>' +
+      '<div class="sub">' + esc(DB.meta.company || '') + '　批次：' + esc(sp.batch) + '　日期：' + esc(sp.date) + '</div></div>' +
+      '<table class="t"><thead><tr><th class="num">序号</th><th>信息名称</th><th>编号</th><th>持有人</th><th>存放位置</th>' +
+      '<th>核对结论</th><th>发现问题</th><th>整改要求</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div style="margin-top:24px;display:flex;justify-content:flex-end;gap:60px;font-size:12.5px">' +
+      '<span>抽查人：____________</span><span>被查部门：____________</span><span>日期：' + todayStr() + '</span></div>';
+    setTimeout(function(){ window.print(); }, 120);
+    window.onafterprint = function(){ window.onafterprint = null; render(); };
+  },
+  assessGen: function(){
+    var bs = baseStats();
+    var cons = null;
+    var sps = DB.spots.filter(function(s){ return s.batch.indexOf(periodNow()) === 0; });
+    if (sps.length) {
+      var all = []; sps.forEach(function(s){ s.items.forEach(function(i){ if (i.result) all.push(i); }); });
+      if (all.length) cons = Math.round(all.filter(function(i){ return i.result === '相符'; }).length / all.length * 100);
+    }
+    var integ = bs.rate;
+    var total = cons == null ? integ : Math.round((integ + cons) / 2);
+    var lv = total >= 90 ? '优' : total >= 80 ? '良' : total >= 70 ? '合格' : '不合格';
+    if (!confirm('本期（' + periodNow() + '）考核：\n完整性 ' + integ + ' 分\n一致性 ' + (cons == null ? '无抽查数据' : cons + ' 分') +
+      '\n总分 ' + total + ' 分（' + lv + '）\n\n确认生成/覆盖本期考核记录？')) return;
+    DB.assess = DB.assess.filter(function(a){ return a.period !== periodNow(); });
+    DB.assess.push({ id: uid('as_'), period: periodNow(), integ: integ, cons: cons, total: total, level: lv,
+      date: todayStr(), note: cons == null ? '本期未开展抽查，仅计完整性' : '' });
+    save(); render(); toast('本期考核已生成');
+  },
+  /* 报表 */
+  expCSV: function(kind){ expCSV(kind); },
+  printCat: function(cat){
+    $('#view').innerHTML = catalogHTML(cat);
+    setTimeout(function(){ window.print(); }, 120);
+    window.onafterprint = function(){ window.onafterprint = null; render(); };
+  },
+  /* 数据 */
+  saveMeta: function(){
+    DB.meta.company = ($('#cmpName') || {}).value || '';
+    DB.meta.rootDir = ($('#rootDir') || {}).value || 'D:\\安全信息库';
+    save(); render(); toast('已保存');
+  },
+  backupNow: function(){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 1)], { type: 'application/json' }));
+    a.download = '安全生产信息数据备份_' + todayStr() + '.json';
+    a.click();
+    DB.meta.lastBackup = todayStr(); save(); renderShell(); toast('备份文件已下载');
+  },
+  restore: function(){
+    var i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+    i.onchange = function(){
+      var f = i.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        try {
+          var d = JSON.parse(String(rd.result));
+          if (!d.entries) throw new Error('格式不符');
+          if (!confirm('导入将覆盖当前全部数据，确认继续？')) return;
+          DB = normalize(d); save(); render(); toast('数据已恢复');
+        } catch(e){ alert('文件格式不正确：' + e.message); }
+      };
+      rd.readAsText(f, 'utf-8');
+    };
+    i.click();
+  },
+  clearAll: function(){
+    if (!confirm('确认清空全部数据？不可恢复，建议先导出备份。')) return;
+    if (!confirm('再次确认：条目、附件、版本、借阅、抽查、考核数据将全部删除。')) return;
+    var meta = DB.meta;
+    DB = emptyDB(); DB.meta.company = meta.company; DB.meta.rootDir = meta.rootDir;
+    save(); go('#/dash'); toast('已清空');
+  },
+  demoAll: function(){
+    if (!confirm('载入演示数据将覆盖当前数据，确认继续？')) return;
+    DB = demoDB(); save(); go('#/dash'); toast('已载入演示数据');
+  },
+  catAdd: function(cat){
+    openModal('新增二级分类 · ' + cat, formHTML([{ k: 'name', label: '二级分类名称', value: '', req: true, full: true }]), function(mask){
+      var n = fv(mask, 'name'); if (!n) { alert('请填写名称'); return false; }
+      if ((DB.cats[cat] || []).indexOf(n) >= 0) { alert('已存在同名子类'); return false; }
+      (DB.cats[cat] = DB.cats[cat] || []).push(n); save(); render(); toast('已添加');
+    });
+  },
+  catDel: function(id, el){
+    var cat = el.dataset.cat, name = el.dataset.id;
+    var used = DB.entries.filter(function(e){ return e.cat1 === cat && e.cat2 === name; }).length;
+    if (used) { toast('该子类下还有 ' + used + ' 条信息，不能删除'); return; }
+    if (!confirm('删除子类「' + name + '」？')) return;
+    DB.cats[cat] = DB.cats[cat].filter(function(x){ return x !== name; }); save(); render();
+  }
+};
+
+/* ---------- 附件预览 ---------- */
+function previewFile(fid){
+  var f = DB.files.find(function(x){ return x.id === fid; });
+  if (!f) return;
+  if (!f.data) { toast('该附件仅登记路径，请用「复制路径」在资源管理器打开'); return; }
+  var isImg = /^data:image\//.test(f.data) || /\.(png|jpe?g|gif|bmp|webp)$/i.test(f.name);
+  var isPdf = /\.pdf$/i.test(f.name) || /^data:application\/pdf/.test(f.data);
+  var html = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+    '<b style="flex:1">' + esc(f.name) + '</b>' +
+    '<a class="btn sm ghost" download="' + esc(f.name) + '" href="' + f.data + '">下载</a></div>';
+  if (isImg) html += '<div style="text-align:center"><img src="' + f.data + '" style="max-width:100%;max-height:66vh;border:1px solid #E3E9F0;border-radius:4px"></div>';
+  else if (isPdf) html += '<iframe class="pv" src="' + f.data + '"></iframe>';
+  else html += '<div class="empty">该格式不支持在线预览，请点「下载」后用本机软件打开。</div>';
+  openModal('附件预览', html, function(){ return true; }, '关闭');
+}
+
+/* ---------- CSV ---------- */
+function csvOf(kind){
+  var rows = [];
+  if (kind === 'catalog') {
+    rows.push(['序号', '信息名称', '编号', '类别', '版本号', '持有人', '储存地点', '介质', '更新日期', '责任人', '状态']);
+    DB.entries.slice().sort(function(a, b){ return (a.cat1 + a.code).localeCompare(b.cat1 + b.code); })
+      .forEach(function(e, i){
+        rows.push([i + 1, e.name, e.code, e.cat1 + '·' + e.cat2, e.ver, e.dept, e.place,
+          e.medium === '纸质' ? '纸质版' : e.medium, e.upDate, e.owner, e.status]);
+      });
+  } else if (kind === 'base') {
+    rows.push(['一级分类', '二级分类', '信息名称', '装置/区域', '应建份数', '已建', '缺口']);
+    DB.base.forEach(function(b){
+      var built = DB.entries.filter(function(e){ return e.baseId === b.id && e.status !== '缺失'; }).length;
+      rows.push([b.cat1, b.cat2, b.name, b.unit, b.qty || 1, Math.min(built, b.qty || 1), Math.max(0, (b.qty || 1) - built)]);
+    });
+  } else if (kind === 'paper') {
+    rows.push(['信息名称', '编号', '类别', '持有人', '责任人', '存放位置', '份数', '借出状态']);
+    DB.entries.filter(function(e){ return e.medium !== '电子'; }).forEach(function(e){
+      var un = DB.loans.filter(function(l){ return l.entryId === e.id && !l.ret; }).length;
+      rows.push([e.name, e.code, e.cat1 + '·' + e.cat2, e.dept, e.owner, e.place, e.copies || 1, un ? ('借出 ' + un + ' 份') : '在库']);
+    });
+    rows.push([]);
+    rows.push(['借阅台账']);
+    rows.push(['信息名称', '借用人', '部门', '借出日期', '归还日期', '备注']);
+    DB.loans.forEach(function(l){
+      var e = entryById(l.entryId) || {};
+      rows.push([e.name || '', l.borrower, l.dept, l.date, l.ret || '未归还', l.note]);
+    });
+  } else {
+    rows.push(['批次', '日期', '信息名称', '编号', '持有人', '存放位置', '核对结论', '发现问题', '整改要求', '整改期限', '是否闭环', '复核意见']);
+    DB.spots.forEach(function(sp){
+      sp.items.forEach(function(it){
+        var e = entryById(it.entryId) || {};
+        rows.push([sp.batch, sp.date, e.name || '', e.code || '', e.owner || '', e.place || '',
+          it.result || '待抽查', it.issue, it.req, it.deadline, it.done ? '是' : '否', it.recheck]);
+      });
+    });
+  }
+  return rows;
+}
+function downloadCSV(name, rows){
+  var csv = rows.map(function(r){
+    return r.map(function(c){
+      c = String(c == null ? '' : c);
+      return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c;
+    }).join(',');
+  }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = name; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+}
+function expCSV(kind){
+  var names = { catalog: '安全生产信息目录清单_', base: '应建清单_', paper: '纸质版信息与借阅台账_', spot: '抽查记录_' };
+  downloadCSV((names[kind] || '导出_') + todayStr() + '.csv', csvOf(kind));
+  toast('已导出 CSV');
+}
+
+/* ---------- 事件绑定 ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!t) return;
+  var fn = ACT[t.getAttribute('data-act')];
+  if (fn) { e.preventDefault(); fn(t.getAttribute('data-id'), t); }
+});
+document.addEventListener('input', function(e){
+  if (e.target.id === 'kw') {
+    S.kw = e.target.value;
+    var w = $('#listWrap'); if (w) w.innerHTML = listHTML();
+  }
+});
+document.addEventListener('change', function(e){
+  var t = e.target, chg = t.getAttribute('data-chg');
+  if (chg === 'unit' || chg === 'medium' || chg === 'status') {
+    S[chg] = t.value;
+    var w = $('#listWrap'); if (w) w.innerHTML = listHTML();
+  } else if (chg === 'spotResult') {
+    var sp = DB.spots.find(function(s){ return s.id === t.getAttribute('data-sid'); });
+    var idx = parseInt(t.getAttribute('data-idx'), 10);
+    if (sp && sp.items[idx]) {
+      sp.items[idx].result = t.value;
+      if (t.value === '相符') sp.items[idx].done = true;
+      save(); render();
+    }
+  }
+});
+window.addEventListener('hashchange', function(){ onHash(); });
+
+(function init(){
+  DB = load();
+  try { if (!localStorage.getItem(LS_KEY)) save(); } catch(e){}
+  if (!location.hash) location.hash = '#/dash';
+  onHash();
+})();
+</script>
+</body>
+</html>

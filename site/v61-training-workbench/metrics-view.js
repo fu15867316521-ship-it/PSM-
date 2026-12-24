@@ -28,7 +28,7 @@
     return '<details class="metric-row"><summary><span>'+esc(name)+'</span>'+visual+'</summary><div class="metric-definition"><strong>原始版指标说明</strong><p>'+esc(definition)+'</p>'+ (check?'<p>'+esc(check)+'</p>':'')+'</div></details>';
   }
   function mount(){
-    if(board.querySelector('.workbench-metrics')||!board.firstElementChild)return;
+    if(board.classList.contains('risk-info-board')||board.querySelector('.workbench-metrics')||!board.firstElementChild)return;
     const hash=location.hash;
     if(hash.startsWith('#queue')||hash==='#reports')return;
     const groupFromHash=Number(hash.match(/^#tab\/(\d+)$/)?.[1]??-1);
