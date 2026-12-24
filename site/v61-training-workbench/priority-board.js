@@ -54,13 +54,17 @@
       return {...row,step:catalog[row.page][row.unit].objects[row.object][next],done:next>=row.end};
     });
   }
-  const examples=pages.flatMap(page=>catalog[page].slice(0,systemName==='重点风险管控'?1:undefined).map(({cards,objects},unit)=>{
+  const examples=pages.flatMap((page,index)=>catalog[page].map(({cards,objects},unit)=>{
     const card=cards[0];
-    return {page,unit,name:card.label,note:'演示记录',step:objects[card.object][card.stages[0]],done:false};
+    const done=(index+unit)%5===4;
+    const stage=card.stages[(index+unit)%card.stages.length];
+    const area=['常压装置','生产运行部','储运车间'][(index+unit)%3];
+    return {page,unit,name:card.label,note:'演示：'+area+' · '+card.label,step:objects[card.object][stage],done,example:true};
   }));
   const state=row=>row.done?'已提交全部环节':row.step?'待'+row.step:'待核对';
   const recordTable=rows=>table(['板块','业务','对象','记录摘要','状态','操作'],rows.map(row=>[
-    esc(row.page),esc(catalog[row.page][row.unit].name),esc(row.name),esc(row.note||'—'),esc(state(row)),link(work(row.page,row.unit),'进入办理')
+    esc(row.page),esc(catalog[row.page][row.unit].name),esc(row.name),esc(row.note||'—'),esc(state(row)),
+    row.example?'<button type="button" data-ledger-example>查看示例</button>':link(work(row.page,row.unit),'进入办理')
   ]));
   const needsReview=row=>/审核|审批|批准|验收|评审|闭环验证/.test(row.step??'');
   const followUp=row=>/整改|处置|改进|关闭/.test(row.step??'');

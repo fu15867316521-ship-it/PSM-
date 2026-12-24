@@ -13,6 +13,12 @@
     ['计划编制','排查实施','整改与闭环','统计分析'], ['上传']
   ];
   const examples = [
+    {module:0,object:0,next:6,name:'储运车间化学品安全技术说明书'},
+    {module:1,object:0,next:4,name:'安全环保部合规性评价记录'},
+    {module:2,object:0,next:5,name:'设备完整性管理制度现行版'},
+    {module:3,object:1,next:4,name:'储运车间设备设施风险管控措施'},
+    {module:4,object:0,next:4,name:'公司月度安全检查汇总',inspectionScope:'公司级'},
+    {module:5,object:0,next:0,name:'储运设施工艺危害分析报告'},
     {module:0,object:2,next:3,name:'设备设施资料清单'}, {module:1,object:0,next:1,name:'法规标准目录'},
     {module:2,object:0,next:3,name:'管理制度修订稿'}, {module:3,object:0,next:2,name:'操作风险清单'},
     {module:4,object:0,next:2,name:'装置隐患检查记录',inspectionScope:'装置／车间级'},
@@ -51,7 +57,7 @@
       (rows.map(row=>{
         const url=onDashboard?summary(row.module):work(row.module,row.object);
         const object=[objects[row.module][row.object],row.module===4?row.inspectionScope:''].filter(Boolean).join(' · ');
-        return '<tr><td>'+escape((isDemo?'演示：':'')+(row.name||'未命名记录'))+'</td><td>'+escape(onDashboard?modules[row.module]:object)+'</td><td><span class="badge" '+(complete(row)?'data-complete':'data-pending')+'>'+escape(status(row))+'</span></td><td>'+(!onDashboard&&isDemo?'—':'<a href="'+escape(url)+'">'+(onDashboard?'查看台账':'进入办理')+'</a>')+'</td></tr>';
+        return '<tr><td>'+escape((isDemo?'演示：':'')+(row.name||'未命名记录'))+'</td><td>'+escape(onDashboard?modules[row.module]:object)+'</td><td><span class="badge" '+(complete(row)?'data-complete':'data-pending')+'>'+escape(status(row))+'</span></td><td>'+(!onDashboard&&isDemo?'<button type="button" data-ledger-example>查看示例</button>':'<a href="'+escape(url)+'">'+(onDashboard?'查看台账':'进入办理')+'</a>')+'</td></tr>';
       }).join('')||'<tr><td class="empty" colspan="4">暂无记录</td></tr>')+'</tbody></table></div>';
   }
   function exportRecords(rows,isDemo){

@@ -211,11 +211,32 @@
   addEventListener('hashchange', markCurrent);
   markCurrent();
 
-  if (isTraining || document.querySelector('#board, body.preview-business main')) {
-    const charts = document.createElement('script');
-    charts.src = 'business-showcase.js';
-    document.head.append(charts);
-  }
+  nav.closest('body').addEventListener('click', event => {
+    const button = event.target.closest('[data-ledger-example]');
+    if (!button) return;
+    const row = button.closest('tr');
+    const headers = row?.closest('table')?.tHead?.rows[0]?.cells;
+    if (!headers) return;
+    const detail = document.createElement('dialog');
+    const heading = document.createElement('h2');
+    heading.textContent = '演示记录';
+    const fields = document.createElement('dl');
+    Array.from(row.cells).slice(0, -1).forEach((cell, index) => {
+      const term = document.createElement('dt');
+      const value = document.createElement('dd');
+      term.textContent = headers[index].textContent;
+      value.textContent = cell.textContent;
+      fields.append(term,value);
+    });
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '关闭';
+    close.onclick = () => detail.close();
+    detail.append(heading,fields,close);
+    detail.addEventListener('close',()=>detail.remove(),{once:true});
+    document.body.append(detail);
+    detail.showModal();
+  });
 
   if (activeGroup >= 0 || isOverview || riskGroup >= 0 || priorityGroup >= 0 || improvementGroup >= 0) {
     const context = document.createElement('div');

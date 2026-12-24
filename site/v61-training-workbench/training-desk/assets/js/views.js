@@ -336,6 +336,27 @@
       return o;
     });
 
+    if (!rows.length && document.body.classList.contains('training-integrated')) {
+      var exampleYear = new Date().getFullYear();
+      var examples = {
+        people: [
+          { code:'DEMO-001', name:'演示：李师傅', deptId:'D4', _deptName:'合成车间', _postName:'装置操作员', postCat:'操作岗位', edu:'大专', title:'技能等级三级', status:'在岗' },
+          { code:'DEMO-002', name:'演示：周安全', deptId:'D2', _deptName:'安全环保部', _postName:'安全管理人员', postCat:'管理岗位', edu:'本科', title:'注册安全工程师', status:'在岗' }
+        ],
+        plans: [
+          { code:'DEMO-JH-01', name:'演示：合成装置岗位复训', year:exampleYear, category:'在岗再培训', hours:8, month:6, _deptName:'合成车间', trainer:'李讲师', planStatusShow:'待审批' },
+          { code:'DEMO-JH-02', name:'演示：储运车间应急培训', year:exampleYear, category:'专项培训', hours:4, month:7, _deptName:'储运车间', trainer:'周讲师', planStatusShow:'已批准' }
+        ],
+        sessions: [
+          { date:exampleYear+'-06-16', title:'演示：合成装置岗位复训', _planName:'DEMO-JH-01', trainer:'李讲师', hours:8, closedFlag:'已闭环' },
+          { date:exampleYear+'-07-04', title:'演示：储运车间应急培训', _planName:'DEMO-JH-02', trainer:'周讲师', hours:4, closedFlag:'未闭环（缺1项）' }
+        ]
+      };
+      rows = (examples[collKey] || []).map(function (record, index) {
+        return Object.assign({ id:'demo-ledger-'+index, ledgerExample:true },record);
+      });
+    }
+
     var cols = def.listCols.map(function (k) {
       var f = def.fields.filter(function (x) { return x.k === k; })[0];
       var label = f ? f.label : (LABELS[k] || k), w = f ? f.w : 0;
@@ -346,7 +367,7 @@
       if (k === 'planId') {
         return {
           k: k, label: label, w: w, fmt: function (r) {
-            var p = DB.byId('plans', r.planId); return p ? (p.code || p.name) : '';
+            var p = DB.byId('plans', r.planId); return r._planName || (p ? (p.code || p.name) : '');
           }
         };
       }
@@ -379,8 +400,8 @@
       exportName: def.title + '_' + DB.today(),
       pageSize: 50,
       onAdd: function () { UI.openForm(collKey, null, function () { V.list(main, collKey, opt); }); },
-      onRow: function (r) { V.detail(collKey, r.id, function () { V.list(main, collKey, opt); }); },
-      rowActions: function (r) { return '<button class="btn ghost xs" data-edit="' + esc(r.id) + '">编辑</button>'; }
+      onRow: function (r) { if (!r.ledgerExample) V.detail(collKey, r.id, function () { V.list(main, collKey, opt); }); },
+      rowActions: function (r) { return r.ledgerExample?'<button type="button" class="btn ghost xs" data-ledger-example>查看示例</button>':'<button class="btn ghost xs" data-edit="' + esc(r.id) + '">编辑</button>'; }
     };
     UI.renderTable(tOpt);
     container.addEventListener('click', function (e) {

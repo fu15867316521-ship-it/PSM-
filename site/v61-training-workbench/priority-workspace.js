@@ -79,7 +79,10 @@
         '<div class="priority-actions">'+(first&&(!shared||context.card.shared)?button('新建记录','new'):'')+
         button('查看原有输出成果','output')+'</div>'+
         (first&&shared&&!context.card.shared?(ready.length?'<label>引用已完成的「'+esc(shared.title)+'」记录 <select data-priority-shared>'+ready.map((id,i)=>'<option value="'+i+'">'+esc(describe(stages(rows,id)[0]))+'</option>').join('')+'</select></label><div class="priority-actions">'+button('新建本栏记录','new')+'</div>':'<p>请先在共用入口完成本次前置资料。</p>'):'')+
-        (eligible.length?'<ul>'+eligible.map((chain,i)=>'<li data-priority-record="'+esc(searchText(chain))+'">'+esc(describe(chain[0]))+' '+button('打开记录','case-'+i)+'</li>').join('')+'</ul>':'<p>'+(first?'暂无本栏记录。':'暂无满足本环节前置条件的记录。可在原记录详情继续办理。')+'</p>')+
+        (eligible.length?'<ul>'+eligible.map((chain,i)=>'<li data-priority-record="'+esc(searchText(chain))+'">'+esc(describe(chain[0]))+' '+button('打开记录','case-'+i)+'</li>').join('')+'</ul>':
+          '<table><thead><tr><th>办理对象</th><th>记录</th><th>状态</th><th>操作</th></tr></thead><tbody><tr data-priority-record="'+esc(context.card.label+' '+target)+'"><td>'+
+          esc(context.card.label)+'</td><td>演示：'+esc(target)+'记录</td><td>'+esc('待'+target)+
+          '</td><td><button type="button" data-ledger-example>查看示例</button></td></tr></tbody></table>')+
         (legacy.length?'<details><summary>查阅该原对象的历史资料（'+legacy.length+'）</summary><ul>'+legacy.map((record,i)=>'<li data-priority-record="'+esc(searchText([record]))+'">'+esc(object(context).steps[record.node]+' · '+describe(record))+' '+button('查阅','legacy-'+i)+(first&&record.node===start&&(!shared||context.card.shared)?' '+button('引用为新记录','adopt-'+i):'')+'</li>').join('')+'</ul></details>':'')+'</div>';
       recordSearch();
       byAction('output',()=>output(context.card.object));

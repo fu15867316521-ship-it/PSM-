@@ -26,7 +26,15 @@
  const levels=[['公司级','部门级','装置级'],['公司领导','专业部门','运行装置']];
  const finalStatus=new Set(['已登记','已归档','已保存考核材料','已提交考核','已总结','已公示','已考核','已签订','已审批','已签订发布']);
  const demo=[
-  [{title:'演示：年度安全生产目标',kind:'公司级',status:'已审批',pane:0},{title:'演示：部门年度工作计划',kind:'部门级',status:'已提报',pane:2},{title:'演示：装置安全责任状',kind:'装置级',status:'已签订',pane:1}],
+  [
+   {title:'演示：公司年度安全生产目标',kind:'目标分解 / 公司级',extra:'—',status:'已审批',pane:0},
+   {title:'演示：生产运行部年度目标',kind:'目标分解 / 部门级',extra:'公司年度安全生产目标',status:'已审批',pane:0},
+   {title:'演示：合成装置安全目标',kind:'目标分解 / 装置级',extra:'生产运行部年度目标',status:'待审批',pane:0},
+   {title:'演示：生产运行部目标责任状',kind:'组织责任状 / 部门级',extra:'生产运行部年度目标',status:'已签订',pane:1},
+   {title:'演示：合成装置目标责任状',kind:'组织责任状 / 装置级',extra:'生产运行部目标责任状',status:'待签订',pane:1},
+   {title:'演示：生产运行部年度隐患治理计划',kind:'年度工作计划 / 部门级',extra:'生产运行部年度目标',status:'已提报',pane:2},
+   {title:'演示：合成装置年度巡检计划',kind:'年度工作计划 / 装置级',extra:'生产运行部年度隐患治理计划',status:'待审批',pane:2}
+  ],
   [{title:'演示：公司负责人安全承诺',kind:'公司负责人',status:'已公示',extra:'第 1 版'},{title:'演示：部门负责人安全承诺',kind:'部门负责人',status:'待审批',extra:'第 2 版'}],
   [{title:'演示：季度安委会',kind:'安委会',status:'待形成纪要',date:'2026-12-10',pane:0},{title:'演示：月度安全例会',kind:'安全例会',status:'已归档',date:'2026-12-08',pane:1}],
   [{title:'演示：安全管理机构设置通知',kind:'机构登记',status:'已登记',extra:'拟办〔2026〕01 号',pane:0},{title:'演示：专职人员配置资料',kind:'人员配置资料',status:'已登记',pane:1},{title:'演示：组织架构文件',kind:'组织架构资料',status:'已登记',pane:2}],
@@ -36,7 +44,7 @@
   [{title:'演示：年度安全文化建设方案',kind:'方案记录',status:'待感知度调研'}]
  ];
  const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let view=0,year=new Date().getFullYear(),demoMode=params.get('demo')==='1',filter='',generation=0;
+ let view=0,year=new Date().getFullYear(),mode=params.get('demo')==='1'?'demo':'auto',filter='',generation=0;
  let annual=[],annualError=false,readError=false;
  const stored=key=>{
   try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v.filter(r=>r&&typeof r==='object'):[];}
@@ -44,7 +52,6 @@
  };
  const fileCount=(record)=>Object.values(record.saved||{}).reduce((n,s)=>n+(Array.isArray(s?.files)?s.files.filter(Boolean).length:0),0);
  function rows(i){
-  if(demoMode)return demo[i];
   if(i===0)return annual;
   if(i===1)return stored('psm-risk-commitments-v1').flatMap(r=>{
    const v=Array.isArray(r.versions)?r.versions.at(-1):null;
@@ -172,14 +179,16 @@
   if(currentNative&&!currentNative.hidden)flow.hidden=true;
   if(workMode)return;
   readError=false;
-  const all=rows(i);
   const pane=i===0||i===2?selected:view;
-  const scoped=all.filter(r=>(r.pane===undefined||r.pane===pane)&&(!filter||[r.title,r.kind,r.status].some(v=>String(v).includes(filter))));
+  const inPane=r=>r.pane===undefined||r.pane===pane;
+  const local=rows(i).filter(inPane);
+  const demoMode=mode==='demo'||mode==='auto'&&!local.length&&!readError&&!(i===0&&annualError);
+  const all=demoMode?demo[i].filter(inPane):local;
+  const scoped=all.filter(r=>!filter||[r.title,r.kind,r.extra,r.status].some(v=>String(v??'').includes(filter)));
   const pending=scoped.filter(r=>/^待|退回|跟踪/.test(r.status)).length;
   const archived=scoped.filter(r=>finalStatus.has(r.status)).length;
   const showDate=i===1||i===2;
   const tabs=tabNames[i];
-  const actions=!demoMode;
   const workLink='?view=work#indicator/'+i+'/object/'+((i===0||i===2)?pane:0);
   root.innerHTML='<section class="lead-metrics" aria-label="当前范围统计">'+[[recordNames[i],scoped.length],['待处理',pending],['已确认或归档',archived]].map(([label,n])=>'<div><span>'+e(label)+'</span><strong>'+n+'</strong></div>').join('')+'</section>'+
    '<div class="lead-entry"><a class="lead-work-link" href="'+workLink+'">进入办理</a></div>'+
@@ -189,20 +198,20 @@
    (tabs?'<nav class="lead-tabs" aria-label="台账分类">'+tabs.map((label,j)=>i===0||i===2?'<a href="#indicator/'+i+'/object/'+j+'" '+(j===pane?'aria-current="page"':'')+'>'+label+'</a>':'<button type="button" data-tab="'+j+'" aria-pressed="'+(j===pane)+'">'+label+'</button>').join('')+'</nav>':'')+
    (readError||i===0&&annualError?'<p role="status">部分本机记录无法读取。</p>':'')+
    '<form class="lead-search"><label>查找记录 <input name="query" type="search" value="'+e(filter)+'" placeholder="输入名称、类别或状态"></label> <button type="submit">查询</button></form>'+
-   '<div class="lead-scroll"><table><thead><tr>'+[labels[0],labels[1],...(showDate?['日期']:[]),labels[2],'状态',...(actions?['操作']:[])].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+
+   '<div class="lead-scroll"><table><thead><tr>'+[labels[0],labels[1],...(showDate?['日期']:[]),labels[2],'状态','操作'].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+
    (scoped.length?scoped.map((r,n)=>'<tr><td>'+e(r.title)+'</td><td>'+e(r.kind)+'</td>'+(showDate?'<td>'+e(r.date||'—')+'</td>':'')+'<td>'+e(r.extra||'—')+'</td><td><span class="lead-status">'+e(r.status)+'</span></td>'+
-      (actions?'<td>'+(i===0||r.id&&(i!==4||r.step>=1)?'<button type="button" data-record-index="'+n+'">打开记录</button>':'—')+'</td>':'')+'</tr>').join(''):'<tr><td class="lead-empty" colspan="'+((showDate?5:4)+(actions?1:0))+'">'+(filter?'没有匹配的记录。':'当前范围暂无记录。')+'</td></tr>')+'</tbody></table></div></section>';
+      '<td>'+(demoMode?'<button type="button" data-ledger-example>查看示例</button>':i===0||r.id&&(i!==4||r.step>=1)?'<button type="button" data-record-index="'+n+'">打开记录</button>':'—')+'</td></tr>').join(''):'<tr><td class="lead-empty" colspan="'+(showDate?6:5)+'">'+(filter?'没有匹配的记录。':'当前范围暂无记录。')+'</td></tr>')+'</tbody></table></div></section>';
   root.querySelectorAll('[data-record-index]').forEach(b=>b.onclick=()=>openRecord(i,scoped[Number(b.dataset.recordIndex)]));
-  root.querySelector('[data-mode]').onclick=()=>{demoMode=!demoMode;filter='';render();};
+  root.querySelector('[data-mode]').onclick=()=>{mode=demoMode?'local':'demo';filter='';render();};
   root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{view=Number(b.dataset.tab);filter='';render();});
   root.querySelector('[data-year]')?.addEventListener('change',event=>{
    const input=event.target;if(input.checkValidity()&&input.value){year=Number(input.value);i===0?loadAnnual():render();}
   });
   root.querySelector('form').onsubmit=event=>{event.preventDefault();filter=event.currentTarget.elements.query.value.trim();render();root.querySelector('[name=query]').focus();};
   root.querySelector('[data-export]').disabled=!scoped.length;
-  root.querySelector('[data-export]').onclick=()=>download(i,scoped);
+  root.querySelector('[data-export]').onclick=()=>download(i,scoped,demoMode);
  }
- function download(i,data){
+ function download(i,data,demoMode){
   const csv=row=>row.map(v=>{const text=String(v??'');return '"'+(/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(text)?"'":"")+text.replaceAll('"','""')+'"';}).join(',');
   const header=['数据范围','事项','类别','日期','材料或备注','状态'];
   const lines=[header,...data.map(r=>[demoMode?'演示':'本机',r.title,r.kind,r.date,r.extra,r.status])].map(csv);
@@ -227,7 +236,7 @@
  const last=new Map();
  setInterval(()=>{
   const i=moduleIndex();
-  if(i===0||demoMode||document.querySelector('dialog[open]'))return;
+  if(i===0||mode==='demo'||document.querySelector('dialog[open]'))return;
   const snapshot=JSON.stringify(rows(i));
   if(last.get(i)!==snapshot){last.set(i,snapshot);if(!root.contains(document.activeElement))render();else last.delete(i);}
  },900);
