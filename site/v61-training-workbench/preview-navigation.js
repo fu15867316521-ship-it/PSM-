@@ -211,6 +211,12 @@
   addEventListener('hashchange', markCurrent);
   markCurrent();
 
+  if (isTraining || document.querySelector('#board, body.preview-business main')) {
+    const charts = document.createElement('script');
+    charts.src = 'business-showcase.js';
+    document.head.append(charts);
+  }
+
   if (activeGroup >= 0 || isOverview || riskGroup >= 0 || priorityGroup >= 0 || improvementGroup >= 0) {
     const context = document.createElement('div');
     const breadcrumb = document.createElement('p');
